@@ -1,0 +1,1331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Orb Edu: gamified learning platform. Learn. Play. Achieve.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Orb Edu">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Orb Edu</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#061A33">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Poppins:wght@500;600;700;800&display=swap">
+<style>
+/* Layout: phone-shaped app shell, centred on desktop with an info rail; full-bleed on phones. Single dark brand look. */
+:root{
+  --bg:#061A33; --surface:#0B2547; --surface2:#12315C; --line:#1F4577;
+  --text:#F5F8FF; --muted:#A9BCD9; --primary:#0066E0; --accent:#FFB300; --on-accent:#061A33;
+  --info:#00BFFF; --info2:#4FD1FF; --good:#00BF63; --bad:#FF6B6B; --gold2:#FFC94D; --page:#030F20;
+  --display:'Poppins','Segoe UI',system-ui,sans-serif; --body:'Nunito','Segoe UI',system-ui,sans-serif;
+  color-scheme:dark;
+}
+html,body{height:100%}
+:root{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+html{height:100%}body{height:100%}
+body{margin:0;background:var(--page);color:var(--text);font-family:var(--body);-webkit-tap-highlight-color:transparent;overflow:hidden}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit}
+input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--info);outline-offset:2px}
+.shell{height:100%;display:flex;align-items:center;justify-content:center;gap:56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px}
+.info{width:300px;display:flex;flex-direction:column;gap:16px;color:var(--muted);font-size:15px;line-height:1.55}
+.info .logo{font-family:var(--display);font-size:34px;color:var(--text);letter-spacing:.02em}
+.info b{color:var(--text)}
+.info .kbd{display:inline-block;padding:2px 8px;border-radius:6px;background:var(--surface);border:1px solid var(--line);color:var(--text);font-weight:700}
+.info .sw{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);color:var(--text);font-weight:700;align-self:flex-start}
+.device{position:relative;width:min(430px,100%);height:min(900px,100%);background:var(--bg);border-radius:40px;overflow:hidden;box-shadow:0 0 0 12px #02080F,0 40px 100px rgba(0,0,0,.6);display:flex;flex-direction:column}
+@media (max-width:820px){.info{display:none}.shell{padding:0;gap:0}.device{width:100%;height:100%;border-radius:0;box-shadow:none}}
+#app{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+#confetti{position:absolute;inset:0;pointer-events:none;z-index:80}
+
+/* ---------- primitives ---------- */
+.scr{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:18px 18px 20px;display:flex;flex-direction:column;gap:14px;scrollbar-width:none}
+.scr::-webkit-scrollbar{display:none}
+.row{display:flex;align-items:center;gap:10px}
+.col{display:flex;flex-direction:column}
+.grow{flex:1;min-width:0}
+.muted{color:var(--muted)}
+.sm{font-size:13px}.xs{font-size:12px}
+.h1{margin:0;font-family:var(--display);font-weight:700;font-size:26px;line-height:1.15;text-wrap:balance}
+.h2{margin:0;font-family:var(--display);font-weight:700;font-size:18px}
+.label{font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:16px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:14px;font-family:var(--display);font-weight:700;font-size:16px;text-align:center;padding:0 16px;transition:transform .08s ease,filter .15s}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-accent{background:var(--accent);color:var(--on-accent)}
+.btn-good{background:var(--good);color:var(--on-accent)}
+.btn-ghost{border:1.5px solid var(--line);color:var(--text);font-family:var(--body);font-weight:800}
+.btn[disabled],.btn.off{background:var(--surface2);color:var(--muted);cursor:not-allowed}
+.link{min-height:44px;font-weight:800;color:var(--info2)}
+.back{align-self:flex-start;min-height:44px;font-weight:700;font-size:15px;color:var(--muted);display:inline-flex;align-items:center;gap:4px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-weight:800;font-size:14px;background:var(--surface);border:1.5px solid var(--line);white-space:nowrap}
+.pill.boost{background:var(--surface2);border-color:var(--info);color:var(--info2);font-size:12px;padding:5px 10px}
+.lvl{padding:4px 10px;border-radius:999px;font-weight:800;font-size:12px;background:var(--info);color:var(--on-accent);white-space:nowrap}
+.bar{flex:1;height:10px;border-radius:5px;background:var(--surface2);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:5px;background:var(--info);transition:width .5s ease}
+.bar.good>i{background:var(--good)}.bar.bad>i{background:var(--bad)}.bar.gold>i{background:var(--accent)}
+.field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700}
+.input{height:50px;border-radius:12px;padding:0 14px;font-size:16px;background:var(--surface);border:1.5px solid var(--line);color:var(--text);width:100%}
+.input::placeholder{color:#7F93B3}
+select.input{background:var(--primary);color:#fff;font-weight:700;border-color:var(--primary)}
+.err{padding:10px 12px;border-radius:12px;background:rgba(255,107,107,.12);border:1.5px solid var(--bad);color:#FFB3B3;font-size:14px;font-weight:700}
+.divider{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.divider:before,.divider:after{content:"";flex:1;height:1px;background:var(--line)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}
+.stat b{display:block;font-family:var(--display);font-size:20px}
+.stat span{font-size:12px;color:var(--muted)}
+.item{display:flex;align-items:center;gap:12px;width:100%;padding:14px;border-radius:14px;background:var(--surface);border:1.5px solid var(--line)}
+.item.done{border-color:var(--good)}
+.ico{width:46px;height:46px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--surface2)}
+.stars{letter-spacing:2px;color:var(--accent);font-size:13px}
+.chip{align-self:flex-start;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.08em;background:var(--surface2)}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border-radius:14px;background:var(--surface2)}
+.seg button{height:42px;border-radius:10px;text-align:center;font-weight:800;font-size:14px;letter-spacing:.04em}
+.seg button.on{background:var(--primary);color:#fff}
+.price{padding:5px 10px;border-radius:999px;font-weight:800;font-size:13px;white-space:nowrap;background:var(--accent);color:var(--on-accent)}
+.price.no{background:var(--surface2);color:var(--muted)}
+.price.own{background:var(--good);color:var(--on-accent)}
+
+/* ---------- nav ---------- */
+.nav{flex-shrink:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#081F3D;border-top:1.5px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.nav button{position:relative;height:70px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--muted);font-size:12px;font-weight:800}
+.nav button.on{color:var(--accent)}
+.nav button.on:before{content:"";position:absolute;top:0;width:34px;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
+
+/* ---------- home ---------- */
+.avbtn{width:50px;height:50px;border-radius:50%;overflow:hidden;flex-shrink:0;background:var(--surface2);border:2px solid var(--info)}
+.task{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.task:first-of-type{border-top:0}
+.dot{width:26px;height:26px;border-radius:50%;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;border:2px solid var(--line)}
+.dot.on{background:var(--good);border-color:var(--good);color:var(--on-accent)}
+.mini{height:6px;border-radius:3px;background:var(--surface2);overflow:hidden;margin-top:5px}
+.mini>i{display:block;height:100%;background:var(--info)}
+.claim{min-height:36px;padding:0 14px;border-radius:10px;font-weight:800;font-size:13px;background:var(--accent);color:var(--on-accent);white-space:nowrap}
+.claim.off{background:var(--surface2);color:var(--muted)}
+.battle-cta{min-height:68px;font-size:22px;font-weight:800;border-radius:18px;box-shadow:0 8px 24px rgba(255,179,0,.25)}
+.lead{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.daily{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#0B2547,#12315C);border:1.5px solid var(--line);border-radius:18px;padding:14px 16px}
+.flame{width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,179,0,.15);color:var(--accent);flex-shrink:0}
+
+/* ---------- learn ---------- */
+.prog{display:flex;gap:4px}
+.prog i{flex:1;height:6px;border-radius:3px;background:var(--surface2)}
+.prog i.on{background:var(--info)}
+.lesson{background:var(--surface);border:1.5px solid var(--line);border-radius:20px;padding:22px 20px;display:flex;flex-direction:column;gap:14px}
+.lesson p{margin:0;font-size:16px;line-height:1.6;color:#DCE6F5}
+.code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;background:#04101F;border:1px solid var(--line);border-radius:12px;padding:12px 14px;white-space:pre;overflow-x:auto;color:#9FE7FF;line-height:1.5}
+.opt{width:100%;min-height:52px;padding:12px 16px;border-radius:14px;font-weight:700;font-size:15px;background:var(--surface2);border:1.5px solid var(--line);text-align:left;display:flex;align-items:center;gap:12px}
+.opt .k{width:28px;height:28px;border-radius:8px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;background:var(--bg);font-size:13px;font-weight:800;color:var(--muted)}
+.opt.sel{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.opt.sel .k{color:var(--on-accent);background:rgba(0,0,0,.12)}
+.opt.ok{background:rgba(0,191,99,.18);border-color:var(--good);color:#C9F8DE}
+.opt.no{background:rgba(255,107,107,.15);border-color:var(--bad);color:#FFCACA}
+.opt.dim{opacity:.55}
+.explain{border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.5}
+.explain.ok{background:rgba(0,191,99,.12);border:1.5px solid var(--good)}
+.explain.no{background:rgba(255,107,107,.1);border:1.5px solid var(--bad)}
+.ring{position:relative;width:150px;height:150px;align-self:center}
+.ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:38px}
+
+/* ---------- battle ---------- */
+.arena{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:end;padding:10px 6px 0;border-radius:18px;background:radial-gradient(120% 80% at 50% 100%,#12315C 0%,transparent 70%)}
+.fighter{display:flex;flex-direction:column;align-items:center;gap:4px;position:relative}
+.fighter .nm{font-size:12px;font-weight:800}
+.hp{width:100%;height:8px;border-radius:4px;background:var(--surface2);overflow:hidden}
+.hp>i{display:block;height:100%;transition:width .4s}
+.timer{height:5px;border-radius:3px;background:var(--surface2);overflow:hidden}
+.timer>i{display:block;height:100%;background:var(--accent);width:100%}
+.qopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.qopts .opt{min-height:46px;padding:8px 10px;justify-content:center;text-align:center;font-size:14px}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.act{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px;border-radius:14px;text-align:center;font-weight:800;font-size:14px;transition:transform .08s}
+.act:active{transform:scale(.95)}
+.act small{font-size:12px;font-weight:700}
+.act.attack{background:#E5484D;color:#fff}.act.defend{background:#C9A66B;color:#061A33}.act.heal{background:var(--good);color:#061A33}
+.act.low{opacity:.5}
+.float{position:absolute;left:50%;top:10px;transform:translateX(-50%);font-family:var(--display);font-weight:800;font-size:22px;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.bq{font-family:var(--display);font-weight:700;line-height:1.3;color:#FFC94D;overflow-wrap:anywhere}
+.qopts .opt{overflow-wrap:anywhere;line-height:1.25}
+@media (max-height:760px){.arena .fighter svg{transform:scale(.8);transform-origin:50% 100%;margin-top:-18px}.act{padding:7px 4px}.act svg{width:22px;height:22px}}
+@media (max-height:680px){.arena .fighter svg{transform:scale(.66);margin-top:-36px}.qopts .opt{min-height:40px}}
+.foe-meta{display:flex;align-items:center;gap:6px;width:100%;justify-content:center}
+.mini{flex:1;max-width:96px;height:6px;border-radius:4px;background:var(--surface2);overflow:hidden}.mini i{display:block;height:100%;background:var(--info2)}
+.feed{flex-shrink:0;font-size:13px;font-weight:700;text-align:center;line-height:1.3}
+.msg,.acts,.arena,.qopts{flex-shrink:0}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.08em;color:#5BE39A}.live:before{content:"";width:8px;height:8px;border-radius:50%;background:#5BE39A;animation:pulse 1.2s ease-in-out infinite}
+.enemy-card.online{background:linear-gradient(135deg,#12357A,#0F2350);border-color:var(--info)}
+.mm{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;width:100%}
+.msg{min-height:22px;text-align:center;font-size:14px;font-weight:700}
+.enemy-card{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:18px;background:var(--surface);border:1.5px solid var(--line)}
+.enemy-card.locked{opacity:.6}
+
+/* ---------- profile ---------- */
+.stage{position:relative;display:flex;justify-content:center;align-items:flex-end;padding:18px 0 8px;border-radius:20px;overflow:hidden;min-height:300px}
+.stage.theme{background:radial-gradient(100% 70% at 50% 20%,#1B2E6B 0%,#061A33 75%)}
+.stage .stars-bg{position:absolute;inset:0}
+.stage .floor{position:absolute;bottom:10px;width:210px;height:30px;border-radius:50%;background:var(--surface2)}
+.stage .aura{position:absolute;bottom:40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,200,60,.55) 0%,rgba(255,179,0,.15) 45%,transparent 70%);animation:pulse 2.4s ease-in-out infinite}
+.stage .frame{position:absolute;bottom:20px;width:250px;height:250px;border-radius:50%;border:3px solid var(--info);box-shadow:0 0 24px rgba(0,191,255,.5),inset 0 0 24px rgba(0,191,255,.25)}
+@keyframes pulse{50%{transform:scale(1.08);opacity:.8}}
+.part{display:flex;align-items:center;gap:10px;padding:8px;border-radius:14px;background:var(--surface);border:1.5px solid var(--line)}
+.arrow{width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--primary);color:#fff}
+.ach{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:14px;background:var(--surface);border:1.5px solid var(--line)}
+.ach.on{border-color:var(--accent)}
+.medal{width:46px;height:46px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--surface2);color:var(--muted)}
+.ach.on .medal{background:var(--accent);color:var(--on-accent)}
+.switch{width:52px;height:30px;border-radius:15px;background:var(--surface2);border:1.5px solid var(--line);position:relative;flex-shrink:0;transition:background .2s}
+.switch:after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:var(--muted);transition:transform .2s,background .2s}
+.switch.on{background:var(--good);border-color:var(--good)}
+.switch.on:after{transform:translateX(22px);background:#fff}
+.setrow{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 0;border-top:1px solid var(--line);width:100%}
+.setrow:first-child{border-top:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.voucher{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1.5px dashed var(--accent);background:rgba(255,179,0,.06)}
+.voucher code{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;color:var(--gold2);font-size:14px}
+
+/* ---------- overlays ---------- */
+.modal-bg{position:absolute;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(3,10,22,.7);animation:fade .18s ease}
+.modal{width:100%;max-width:360px;border-radius:24px;padding:26px 22px 18px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;background:var(--surface);border:1.5px solid var(--line);animation:pop .25s cubic-bezier(.2,1.4,.4,1)}
+.modal p{margin:0;font-size:15px;line-height:1.5;color:var(--muted)}
+.badge{width:88px;height:88px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:800;font-size:30px}
+.toast{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);z-index:70;max-width:calc(100% - 32px);padding:11px 18px;border-radius:999px;font-weight:800;font-size:14px;text-align:center;background:var(--good);color:var(--on-accent);box-shadow:0 8px 24px rgba(0,0,0,.4);animation:rise .25s ease}
+.toast.bad{background:var(--bad)}
+.toast.info{background:var(--info)}
+.toast.gold{background:var(--accent)}
+@keyframes fade{from{opacity:0}}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+@keyframes rise{from{transform:translate(-50%,12px);opacity:0}}
+.splash{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;width:100%}
+.splash .orb{animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+.logo-t{font-family:var(--display);letter-spacing:.03em;line-height:1}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+</head>
+<body>
+<div class="shell">
+  <aside class="info" aria-label="About this app">
+    <div class="logo"><b style="font-weight:800">ORB</b><span style="font-weight:500"> EDU</span></div>
+    <div>Gamified learning platform. Thesis project by <b>Zhahanger Yerzhan</b>.</div>
+    <div>Create your own account, or try the ready-made one:<br>username <span class="kbd">demo</span> password <span class="kbd">orbedu</span></div>
+    <div>Learn in <b>Quests</b>, earn XP and gold, fight quiz <b>Battles</b>, redeem rewards and unlock new hero gear. Your progress is saved in this browser.</div>
+    <button class="sw" id="sideSound" type="button" aria-pressed="true"><span id="sideSoundIco"></span><span id="sideSoundTxt">Sound on</span></button>
+  </aside>
+  <div class="device">
+    <div id="app" aria-live="polite"></div>
+    <canvas id="confetti" aria-hidden="true"></canvas>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* =========================================================
+   ORB EDU — gamified learning app
+   ========================================================= */
+const KEY = 'orbedu.app.v1';
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const hash = (s) => { let h = 5381; for (const c of String(s)) h = ((h << 5) + h + c.charCodeAt(0)) | 0; return 'h' + (h >>> 0).toString(36); };
+const dayKey = (t = Date.now()) => { const d = new Date(t - 9 * 3600e3); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+const weekKey = () => { const d = new Date(Date.now() - 9 * 3600e3); const day = (d.getDay() + 6) % 7; const mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() - day); return mon.getFullYear() + '-' + (mon.getMonth() + 1) + '-' + mon.getDate(); };
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/* ---------------- icons ---------------- */
+const svgI = (d, s = 24, w = 2) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const P_ = {
+  globe: 'M12 3 a9 9 0 1 0 0.01 0 Z M3.5 12 h17 M12 3 c-3.2 3.5 -3.2 14.5 0 18 M12 3 c3.2 3.5 3.2 14.5 0 18',
+  home: 'M3 11 L12 4 L21 11 M5 10 V20 H19 V10 M10 20 V14 H14 V20',
+  quests: 'M7 8 h10 a5 5 0 0 1 5 5 a4 4 0 0 1 -7 2.6 h-6 a4 4 0 0 1 -7 -2.6 a5 5 0 0 1 5 -5 Z M8 11 v4 M6 13 h4 M16 12 h.01 M18 14 h.01',
+  store: 'M5 8 h14 l-1 12 h-12 Z M9 8 V6 a3 3 0 0 1 6 0 V8',
+  profile: 'M12 12 a4 4 0 1 0 0 -8 a4 4 0 1 0 0 8 Z M4 21 a8 8 0 0 1 16 0',
+  back: 'M15 5 L8 12 L15 19', next: 'M9 5 L16 12 L9 19', close: 'M6 6 L18 18 M18 6 L6 18',
+  check: 'M5 12 l4 4 L19 7', lock: 'M7 11 V8 a5 5 0 0 1 10 0 v3 M5 11 h14 v10 h-14 Z',
+  search: 'M11 4 a7 7 0 1 0 0.01 0 Z M20 20 L16 16', gear: 'M12 9 a3 3 0 1 0 0.01 0 Z M12 2 v3 M12 19 v3 M2 12 h3 M19 12 h3 M4.9 4.9 l2.1 2.1 M17 17 l2.1 2.1 M4.9 19.1 L7 17 M17 7 l2.1 -2.1',
+  sword: 'M14 4 h6 v6 L9 21 L3 15 Z M7 13 l4 4', shield: 'M12 3 L20 6 V12 C20 17 16 20 12 21 C8 20 4 17 4 12 V6 Z',
+  heart: 'M12 20 C5 15 3 11 3 8 a4.5 4.5 0 0 1 9 -1 a4.5 4.5 0 0 1 9 1 c0 3 -2 7 -9 12 Z',
+  bolt: 'M13 3 L5 14 h6 l-1 7 l8 -11 h-6 Z', star: 'M12 2 L15 9 L22 9.5 L16.5 14 L18.5 21 L12 17 L5.5 21 L7.5 14 L2 9.5 L9 9 Z',
+  flame: 'M12 21 c-4 0 -7 -3 -7 -7 c0 -4 4 -6 4 -10 c3 2 5 5 5 8 c1 -1 2 -2 2 -4 c2 2 3 4 3 6 c0 4 -3 7 -7 7 Z',
+  trophy: 'M8 4 h8 v5 a4 4 0 0 1 -8 0 Z M8 6 H5 a3 3 0 0 0 3 4 M16 6 h3 a3 3 0 0 1 -3 4 M12 13 v4 M8 20 h8 M10 17 h4',
+  sound: 'M4 9 h4 l5 -4 v14 l-5 -4 H4 Z M16 9 a4 4 0 0 1 0 6 M18.5 6.5 a8 8 0 0 1 0 11',
+  mute: 'M4 9 h4 l5 -4 v14 l-5 -4 H4 Z M17 9 l5 6 M22 9 l-5 6',
+  music: 'M9 18 V6 l11 -2 v12 M9 18 a3 3 0 1 1 -3 -3 a3 3 0 0 1 3 3 Z M20 16 a3 3 0 1 1 -3 -3 a3 3 0 0 1 3 3 Z',
+  phone: 'M7 3 h10 v18 h-10 Z M11 18 h2', user: 'M12 12 a4 4 0 1 0 0 -8 a4 4 0 1 0 0 8 Z M4 21 a8 8 0 0 1 16 0',
+  logout: 'M15 4 h4 v16 h-4 M10 8 l-4 4 l4 4 M6 12 h10', reset: 'M4 12 a8 8 0 1 0 2.5 -5.8 M4 4 v4 h4',
+  copy: 'M9 9 h11 v11 h-11 Z M5 15 V4 h11', book: 'M5 4 h10 a3 3 0 0 1 3 3 v13 h-11 a2 2 0 0 1 -2 -2 Z M5 18 a2 2 0 0 1 2 -2 h11',
+  play: 'M8 5 L19 12 L8 19 Z', info: 'M12 3 a9 9 0 1 0 0.01 0 Z M12 11 v6 M12 7 h.01'
+};
+const I = {}; for (const k in P_) I[k] = (s, w) => svgI(P_[k], s, w);
+const COIN = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#FFB300"/><circle cx="8" cy="8" r="4" fill="none" stroke="#061A33" stroke-width="1.5"/></svg>';
+const orbSVG = (s, id) => `<svg class="orb" width="${s}" height="${s}" viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="g${id}" cx="50%" cy="50%" r="50%"><stop offset=".45" stop-color="#45B0F7" stop-opacity=".42"/><stop offset="1" stop-color="#45B0F7" stop-opacity="0"/></radialGradient><radialGradient id="o${id}" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#CFEBFF"/><stop offset=".3" stop-color="#45B0F7"/><stop offset=".72" stop-color="#1E63D6"/><stop offset="1" stop-color="#0D2A78"/></radialGradient></defs><circle cx="100" cy="100" r="96" fill="url(#g${id})"/><circle cx="100" cy="100" r="56" fill="url(#o${id})"/><ellipse cx="100" cy="100" rx="88" ry="25" fill="none" stroke="#F3F5FA" stroke-opacity=".9" stroke-width="2.6" transform="rotate(-18 100 100)"/><ellipse cx="82" cy="78" rx="12" ry="6.5" fill="#FFFFFF" fill-opacity=".55" transform="rotate(-30 82 78)"/></svg>`;
+
+/* ---------------- hero parts ---------------- */
+const TUNIC = 'M38 72 h44 l5 66 h-54 Z M27 76 h11 v46 h-11 Z M82 76 h11 v46 h-11 Z';
+const ROBE = 'M38 72 h44 l13 112 h-70 Z M27 76 h11 v46 h-11 Z M82 76 h11 v46 h-11 Z';
+const ARMOR = 'M35 70 h50 v64 h-50 Z M24 72 h14 v50 h-14 Z M82 72 h14 v50 h-14 Z';
+const CLASSES = ['Archer', 'Astrologer', 'Knight', 'Paladin', 'Witch'];
+const UNLOCK = [1, 2, 1, 4, 3];
+const HEADS = [
+  { n: 'Archer hood', d: 'M41 58 Q39 28 60 25 Q81 28 79 58 L74 60 Q74 40 60 39 Q46 40 46 60 Z', f: '#1F6B43', dd: 'M0 0', df: '#000' },
+  { n: 'Astrologer cap', d: 'M43 44 Q60 8 77 44 Q60 38 43 44 Z', f: '#203A7A', dd: 'M60 20 l2 5 5 0 -4 3 2 5 -5 -3 -5 3 2 -5 -4 -3 5 0 Z', df: '#FFD166' },
+  { n: 'Knight helm', d: 'M43 68 L43 46 Q43 30 60 30 Q77 30 77 46 L77 68 Z', f: '#B8C2CF', dd: 'M48 47 h24 v5 h-24 Z', df: '#1F2937' },
+  { n: 'Paladin helm', d: 'M43 68 L43 44 Q43 29 60 29 Q77 29 77 44 L77 68 Z', f: '#DCE3EC', dd: 'M47 45 h26 v5 h-10 v13 h-6 v-13 h-10 Z', df: '#FFB300' },
+  { n: 'Witch hat', d: 'M30 44 h60 l-4 7 h-52 Z M44 44 L62 6 L78 18 L70 20 L75 44 Z', f: '#2A1D3A', dd: 'M45 39 h30 v5 h-30 Z', df: '#FF8A00' }
+];
+const BODIES = [
+  { n: 'Ranger tunic', d: TUNIC, f: '#2E8B57', td: 'M37 108 h46 v6 h-46 Z', tf: '#6B4423', legs: '#2B3445' },
+  { n: 'Star robe', d: ROBE, f: '#2B4C9B', td: 'M50 120 l2 4 4 0 -3 3 1 4 -4 -2 -4 2 1 -4 -3 -3 4 0 Z M70 150 l2 4 4 0 -3 3 1 4 -4 -2 -4 2 1 -4 -3 -3 4 0 Z', tf: '#FFD166', legs: '#2B3445' },
+  { n: 'Knight armour', d: ARMOR, f: '#9AA6B8', td: 'M35 112 h50 v6 h-50 Z', tf: '#4A5568', legs: '#4A5568' },
+  { n: 'Paladin plate', d: ARMOR, f: '#EEF2F7', td: 'M56 80 h8 v34 h-8 Z M47 90 h26 v8 h-26 Z', tf: '#FFB300', legs: '#8A94A6' },
+  { n: 'Witch robe', d: ROBE, f: '#3B2A4F', td: 'M38 104 h44 v6 h-44 Z', tf: '#FF8A00', legs: '#2B3445' }
+];
+const WEAPONS = [
+  { n: 'Longbow', d: 'M95 66 Q122 128 95 190 L99 190 Q127 128 99 66 Z', f: '#B07A45' },
+  { n: 'Crescent staff', d: 'M86 58 h4 v130 h-4 Z M88 28 a16 16 0 1 0 12 26 a12 12 0 1 1 -12 -26 Z', f: '#FFD166' },
+  { n: 'Sword', d: 'M86 36 l2.5 -6 l2.5 6 v84 h-5 Z M77 120 h23 v5 h-23 Z M86 125 h5 v14 h-5 Z', f: '#E2E8F0' },
+  { n: 'War hammer', d: 'M86 68 h4 v120 h-4 Z M73 52 h30 v20 h-30 Z', f: '#FFB300' },
+  { n: 'Orb staff', d: 'M86 46 h4 v142 h-4 Z M88 26 a10 10 0 1 1 -0.01 0 Z', f: '#C084FC' }
+];
+function heroSVG(av, w, h, mini, label) {
+  const H = HEADS[av.h], B = BODIES[av.b], W = WEAPONS[av.w], skin = '#F2C9A0';
+  const vb = mini ? '30 14 60 60' : '0 0 120 200';
+  const lab = label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"';
+  return `<svg width="${w}" height="${h}" viewBox="${vb}" ${lab}>
+    <path d="M46 130 h11 v56 h-11 Z M63 130 h11 v56 h-11 Z" fill="${B.legs}"/>
+    <path d="${W.d}" fill="${W.f}"/><path d="${B.d}" fill="${B.f}"/><path d="${B.td}" fill="${B.tf}"/>
+    <circle cx="60" cy="52" r="15" fill="${skin}"/><path d="${H.d}" fill="${H.f}"/><path d="${H.dd}" fill="${H.df}"/>
+    <circle cx="32" cy="126" r="6" fill="${skin}"/><circle cx="88" cy="126" r="6" fill="${skin}"/></svg>`;
+}
+
+/* ---------------- enemies ---------------- */
+const ENEMIES = [
+  { id: 'golem', name: 'Quiz Golem', level: 1, hp: 100, atk: 10, xp: 100, gold: 30, desc: 'Slow but sturdy. A good first fight.' },
+  { id: 'wizard', name: 'Shadow Wizard', level: 2, hp: 140, atk: 14, xp: 150, gold: 45, desc: 'Hits harder. Keep your shield ready.' },
+  { id: 'dragon', name: 'Stone Dragon', level: 3, hp: 200, atk: 18, xp: 220, gold: 70, desc: 'The final boss of the semester.' }
+];
+function enemySVG(id, w, h) {
+  if (id === 'wizard') return `<svg width="${w}" height="${h}" viewBox="0 0 120 140" role="img" aria-label="Shadow Wizard"><ellipse cx="60" cy="132" rx="38" ry="6" fill="#0B2547"/><rect x="95" y="40" width="4" height="92" fill="#8B5A2B"/><circle cx="97" cy="36" r="9" fill="#C084FC"/><circle cx="97" cy="36" r="15" fill="#C084FC" opacity=".25"/><path d="M60 22 L84 70 L96 128 L24 128 L36 70 Z" fill="#3B2A6B"/><path d="M60 6 L82 60 Q60 50 38 60 Z" fill="#241A47"/><ellipse cx="60" cy="58" rx="14" ry="10" fill="#0A0A14"/><circle cx="54" cy="58" r="2.8" fill="#C084FC"/><circle cx="66" cy="58" r="2.8" fill="#C084FC"/><path d="M44 96 h32 v5 h-32 Z" fill="#C084FC" opacity=".6"/></svg>`;
+  if (id === 'dragon') return `<svg width="${w}" height="${h}" viewBox="0 0 140 140" role="img" aria-label="Stone Dragon"><ellipse cx="70" cy="132" rx="46" ry="6" fill="#0B2547"/><path d="M50 62 L8 18 L30 74 Z M90 62 L132 18 L110 74 Z" fill="#7A3B2E"/><path d="M104 104 Q132 110 128 132 L118 124 Q120 112 100 112 Z" fill="#9C4A33"/><ellipse cx="70" cy="94" rx="36" ry="30" fill="#9C4A33"/><ellipse cx="70" cy="102" rx="20" ry="18" fill="#E2A05A"/><rect x="46" y="118" width="12" height="12" rx="3" fill="#7A3B2E"/><rect x="82" y="118" width="12" height="12" rx="3" fill="#7A3B2E"/><path d="M52 54 Q70 26 88 54 Q90 68 70 72 Q50 68 52 54 Z" fill="#9C4A33"/><path d="M56 38 L50 22 L62 36 Z M84 38 L90 22 L78 36 Z" fill="#E8D5B0"/><circle cx="62" cy="52" r="3.4" fill="#FFB300"/><circle cx="78" cy="52" r="3.4" fill="#FFB300"/><path d="M64 64 h12" stroke="#4A1F14" stroke-width="2"/></svg>`;
+  return `<svg width="${w}" height="${h}" viewBox="0 0 120 140" role="img" aria-label="Quiz Golem"><ellipse cx="60" cy="132" rx="40" ry="6" fill="#0B2547"/><path d="M20 64 Q8 90 18 110 L28 106 Q22 90 30 72 Z M100 64 Q112 90 102 110 L92 106 Q98 90 90 72 Z" fill="#204045"/><path d="M30 60 Q30 40 60 38 Q90 40 90 60 L96 118 Q60 132 24 118 Z" fill="#2E5E5A"/><circle cx="60" cy="34" r="20" fill="#204045"/><circle cx="52" cy="32" r="4" fill="#FFB300"/><circle cx="68" cy="32" r="4" fill="#FFB300"/><text x="60" y="100" text-anchor="middle" font-size="30" font-weight="800" font-family="Poppins,sans-serif" fill="#FFB300">?</text></svg>`;
+}
+
+/* ---------------- learning content ---------------- */
+const QUESTS = [
+  { id: 'q1', title: 'Python Basics', subject: 'Programming', diff: 1, xp: 50, gold: 15,
+    desc: 'Get comfortable with variables, loops and functions, the building blocks of every program.',
+    lessons: [
+      { t: 'Variables store values', p: 'A variable is a name that points to a value. Python creates it the moment you assign something with a single equals sign.', c: 'name = "Ada"\nage = 20\nprint(name, age)   # Ada 20' },
+      { t: 'Loops repeat work', p: 'A for-loop runs the same block for every item. range(3) gives the numbers 0, 1 and 2, so the loop below prints three lines.', c: 'for i in range(3):\n    print("Lap", i)' },
+      { t: 'Functions package logic', p: 'Use def to define a reusable function. return sends a value back to whoever called it.', c: 'def greet(n):\n    return "Hi " + n\n\ngreet("Orb")   # "Hi Orb"' }
+    ],
+    quiz: [
+      { q: 'Which keyword defines a function in Python?', o: ['def', 'func', 'function', 'define'], a: 0, e: 'Functions start with def, followed by the name and brackets.' },
+      { q: 'What numbers does range(3) produce?', o: ['0, 1, 2', '1, 2, 3', '0, 1, 2, 3', 'Only 3'], a: 0, e: 'range starts at 0 and stops before the number you give it.' },
+      { q: 'Which line is a valid assignment?', o: ['x = 5', '5 = x', 'x == 5', 'let x = 5'], a: 0, e: 'One equals sign assigns; two equals signs compare.' },
+      { q: 'Which symbol starts a comment in Python?', o: ['#', '//', '--', '/*'], a: 0, e: 'Everything after # on a line is ignored by Python.' },
+      { q: 'What is len("orb")?', o: ['3', '2', '4', 'An error'], a: 0, e: 'len counts characters: o, r, b.' }
+    ] },
+  { id: 'q2', title: 'UI/UX Design', subject: 'Design', diff: 2, xp: 150, gold: 25,
+    desc: 'Learn how designers map a user journey, sketch wireframes and judge usability.',
+    lessons: [
+      { t: 'User flows', p: 'A user flow is the path a person takes to reach a goal, such as logging in or buying a ticket. Mapping it first shows every screen you need and every place someone could get stuck.' },
+      { t: 'Wireframes', p: 'Wireframes are low-fidelity layouts. They leave out colour and images on purpose so the team can agree on structure and hierarchy before visual design begins.' },
+      { t: 'Usability heuristics', p: 'Jakob Nielsen’s heuristics are quick checks for good design. Two of them: keep users informed with clear feedback (visibility of system status), and stay consistent so people never wonder whether different words mean the same thing.' }
+    ],
+    quiz: [
+      { q: 'What does a wireframe mainly focus on?', o: ['Layout and structure', 'Final colours', 'Animations', 'Marketing copy'], a: 0, e: 'Wireframes settle structure before visual styling.' },
+      { q: 'What does “visibility of system status” mean?', o: ['Keep users informed with feedback', 'Hide loading states', 'Show every feature at once', 'Use bright colours'], a: 0, e: 'Users should always know what the system is doing.' },
+      { q: 'What does a user flow describe?', o: ['The steps to complete a task', 'The brand palette', 'Server architecture', 'The type scale'], a: 0, e: 'Flows map the journey through screens.' },
+      { q: 'Recommended minimum size for a touch target?', o: ['About 44 px', '12 px', '24 px', '100 px'], a: 0, e: 'Around 44–48 px fits a fingertip comfortably.' },
+      { q: 'What usually comes first in a UX process?', o: ['User research', 'High-fidelity mockups', 'Development', 'Launch'], a: 0, e: 'Research tells you what problem to solve.' }
+    ] },
+  { id: 'q3', title: 'Adobe InDesign', subject: 'Design', diff: 3, xp: 200, gold: 35,
+    desc: 'Master page layout: parent pages, grids, styles and print-ready export.',
+    lessons: [
+      { t: 'Parent pages', p: 'Parent (master) pages hold elements that repeat across a document, such as page numbers, headers and grids. Change the parent once and every page that uses it updates.' },
+      { t: 'Grids and gutters', p: 'A column grid keeps layouts aligned. The gutter is the space between columns; margins frame the whole page. Consistent grids make multi-page documents feel unified.' },
+      { t: 'Styles and export', p: 'Paragraph and character styles keep typography consistent and let you restyle a whole book in seconds. For professional printing, export a PDF/X file with bleed: artwork that extends past the trim edge.' }
+    ],
+    quiz: [
+      { q: 'Where do elements repeated on every page belong?', o: ['Parent pages', 'The Layers panel', 'The pasteboard', 'Swatches'], a: 0, e: 'Parent pages apply shared elements to many pages.' },
+      { q: 'What do paragraph styles help you do?', o: ['Keep typography consistent', 'Crop images', 'Add pages', 'Change bleed'], a: 0, e: 'Styles store type settings you can reuse.' },
+      { q: 'What is bleed in print design?', o: ['Artwork past the trim edge', 'The page margin', 'The gutter', 'A font style'], a: 0, e: 'Bleed prevents white slivers after trimming.' },
+      { q: 'Best export format for professional print?', o: ['PDF/X', 'PNG', 'GIF', 'HTML'], a: 0, e: 'PDF/X is the print-industry standard.' },
+      { q: 'What is the gutter in a layout?', o: ['Space between columns', 'The page edge', 'The header', 'An image frame'], a: 0, e: 'Gutters separate columns of text.' }
+    ] },
+  { id: 'q4', title: 'Design in Arts', subject: 'Arts', diff: 2, xp: 100, gold: 20,
+    desc: 'See how composition and colour guide the eye in famous artworks.',
+    lessons: [
+      { t: 'Rule of thirds', p: 'Imagine two horizontal and two vertical lines splitting the image into nine equal parts. Placing the subject on those lines or their crossings usually feels more dynamic than dead centre.' },
+      { t: 'Leading lines', p: 'Roads, rivers, arms or shadows can act as lines that lead the viewer’s eye toward the focal point, the area that draws attention first.' },
+      { t: 'Colour and depth', p: 'Warm colours such as red and orange tend to advance toward the viewer, while cool blues recede. Van Gogh’s The Starry Night uses swirling blues with bright yellow stars to create movement and focus.' }
+    ],
+    quiz: [
+      { q: 'The rule of thirds divides an image into how many parts?', o: ['9 equal parts', '3 vertical strips', '4 quadrants', '6 parts'], a: 0, e: 'Two lines each way make nine sections.' },
+      { q: 'What are leading lines used for?', o: ['Guide the viewer’s eye', 'Add texture', 'Reduce contrast', 'Frame the text'], a: 0, e: 'They point toward the subject.' },
+      { q: 'What is a focal point?', o: ['Where attention lands first', 'Always the vanishing point', 'The frame border', 'The signature'], a: 0, e: 'Contrast, colour and lines create focal points.' },
+      { q: 'Who painted The Starry Night?', o: ['Vincent van Gogh', 'Claude Monet', 'Pablo Picasso', 'Leonardo da Vinci'], a: 0, e: 'Van Gogh painted it in 1889.' },
+      { q: 'How do warm colours tend to appear?', o: ['To come toward the viewer', 'To recede', 'Colourless', 'Darker'], a: 0, e: 'Warm hues advance, cool hues recede.' }
+    ] },
+  { id: 'q5', title: 'Data Structures', subject: 'Programming', diff: 3, xp: 150, gold: 30,
+    desc: 'Compare lists, stacks and queues and pick the right one for the job.',
+    lessons: [
+      { t: 'Lists', p: 'A list keeps items in order, and each item has an index. In Python the first index is 0, so items[0] is the first element.', c: 'items = ["xp", "gold", "orb"]\nitems[0]   # "xp"' },
+      { t: 'Stacks: last in, first out', p: 'A stack works like a pile of plates. push adds to the top and pop removes from the top. Undo history is a classic stack.', c: 'stack = []\nstack.append("a")   # push\nstack.pop()         # "a"' },
+      { t: 'Queues: first in, first out', p: 'A queue works like a line at the canteen: the first person in is the first served. Print jobs and message queues use this pattern.' }
+    ],
+    quiz: [
+      { q: 'Which structure is Last-In, First-Out?', o: ['Stack', 'Queue', 'Array', 'Tree'], a: 0, e: 'Stacks remove the newest item first.' },
+      { q: 'Which structure is First-In, First-Out?', o: ['Queue', 'Stack', 'Graph', 'Set'], a: 0, e: 'Queues serve the oldest item first.' },
+      { q: 'What is the first index of a Python list?', o: ['0', '1', '-1', 'It depends'], a: 0, e: 'Python counts from zero.' },
+      { q: 'Which operation adds to the top of a stack?', o: ['push', 'shift', 'enqueue', 'insertAt'], a: 0, e: 'push adds, pop removes.' },
+      { q: 'Best structure for undo history?', o: ['Stack', 'Queue', 'Hash map', 'Graph'], a: 0, e: 'The last action is undone first.' }
+    ] },
+  { id: 'q6', title: 'Colour Theory', subject: 'Arts', diff: 1, xp: 50, gold: 15,
+    desc: 'Hue, value and saturation, plus how to pick colours people can read.',
+    lessons: [
+      { t: 'Hue, value, saturation', p: 'Hue is the colour family (blue, orange). Value is how light or dark it is. Saturation is how intense or pure it looks compared with grey.' },
+      { t: 'Complementary colours', p: 'Colours opposite each other on the colour wheel, such as blue and orange, are complementary. Together they create strong contrast, which is why Orb Edu pairs blue with orange.' },
+      { t: 'Contrast for everyone', p: 'Screens mix red, green and blue light (RGB). For readable text, the WCAG guidelines ask for a contrast ratio of at least 4.5:1 between text and background.' }
+    ],
+    quiz: [
+      { q: 'What is the complementary colour of blue?', o: ['Orange', 'Green', 'Purple', 'Red'], a: 0, e: 'Blue and orange sit opposite on the wheel.' },
+      { q: 'What does value describe in colour?', o: ['Lightness or darkness', 'The hue', 'Temperature', 'Texture'], a: 0, e: 'Value is the light–dark scale.' },
+      { q: 'WCAG minimum contrast for normal text?', o: ['4.5 : 1', '2 : 1', '1.5 : 1', '10 : 1'], a: 0, e: 'Large text may use 3:1; normal text needs 4.5:1.' },
+      { q: 'What is saturation?', o: ['Intensity or purity', 'Brightness', 'The hue angle', 'Opacity'], a: 0, e: 'Low saturation looks greyer.' },
+      { q: 'What are the primary colours of light?', o: ['Red, green, blue', 'Red, yellow, blue', 'Cyan, magenta, yellow', 'Black and white'], a: 0, e: 'Screens mix RGB light.' }
+    ] }
+];
+const GENERAL = [
+  { q: 'Which is the longest river on Earth?', o: ['Nile', 'Amazon', 'Yangtze', 'Danube'], a: 0, s: 'Geography' },
+  { q: 'In which city is Sapienza University?', o: ['Rome', 'Milan', 'Florence', 'Turin'], a: 0, s: 'General' },
+  { q: 'What is the golden ratio, approximately?', o: ['1.618', '1.414', '3.142', '2.718'], a: 0, s: 'Arts' },
+  { q: 'Which planet is known as the Red Planet?', o: ['Mars', 'Venus', 'Jupiter', 'Mercury'], a: 0, s: 'Science' },
+  { q: 'What does HTML stand for?', o: ['HyperText Markup Language', 'High Tech Modern Language', 'Hyper Transfer Mark Link', 'Home Tool Markup Language'], a: 0, s: 'Programming' },
+  { q: 'How many bits are in a byte?', o: ['8', '4', '16', '10'], a: 0, s: 'Programming' }
+];
+const BANK = GENERAL.concat(...QUESTS.map((q) => q.quiz.map((x) => Object.assign({ s: q.subject }, x))));
+
+/* ---------------- store, tasks, achievements ---------------- */
+const ITEMS = {
+  tangible: [
+    { id: 'coffee', name: 'Free Campus Coffee', desc: 'Any hot drink at the campus bar', cost: 50, icon: 'M5 8 h11 v6 a5 5 0 0 1 -5 5 h-1 a5 5 0 0 1 -5 -5 Z M16 10 h2 a2 2 0 0 1 0 4 h-2 M8 3 v2 M11 3 v2' },
+    { id: 'meal', name: 'Canteen Meal Voucher', desc: 'One full lunch menu', cost: 150, icon: 'M4 7 h16 v3 a2 2 0 0 0 0 4 v3 h-16 v-3 a2 2 0 0 0 0 -4 Z M10 7 v10' },
+    { id: 'media', name: '10% Off Media Store', desc: 'Headphones, cables, drives', cost: 300, icon: 'M4 5 h16 v11 h-16 Z M9 20 h6 M12 16 v4' },
+    { id: 'books', name: '35% Off Book Store', desc: 'Textbooks and stationery', cost: 500, icon: P_.book }
+  ],
+  digital: [
+    { id: 'frame', name: 'Glowing Profile Frame', desc: 'A sky-blue ring around your hero', cost: 40, icon: 'M12 3 a9 9 0 1 0 0.01 0 Z M12 7 a5 5 0 1 0 0.01 0 Z', equip: true },
+    { id: 'boost', name: 'XP Booster', desc: '+50% XP from everything for 24 hours', cost: 60, icon: P_.bolt, boost: true },
+    { id: 'aura', name: 'Golden Aura', desc: 'A warm glow behind your hero', cost: 120, icon: 'M12 2 v3 M12 19 v3 M2 12 h3 M19 12 h3 M5 5 l2 2 M17 17 l2 2 M5 19 l2 -2 M17 7 l2 -2 M12 8 a4 4 0 1 0 0.01 0 Z', equip: true },
+    { id: 'theme', name: 'Night Sky Theme', desc: 'Starry background on your profile', cost: 100, icon: 'M20 14 A8 8 0 1 1 10 4 a6 6 0 0 0 10 10 Z', equip: true }
+  ]
+};
+const TASKS = [
+  { id: 'quest', label: 'Complete a quest', goal: 1, xp: 40, gold: 10 },
+  { id: 'win', label: 'Win a battle', goal: 1, xp: 50, gold: 15 },
+  { id: 'correct', label: 'Answer 10 questions correctly', goal: 10, xp: 30, gold: 10 }
+];
+const ACH = [
+  { id: 'first_quest', t: 'First Steps', d: 'Complete your first quest', g: 30, icon: P_.check, v: (p) => p.stats.questsDone, m: 1 },
+  { id: 'scholar', t: 'Scholar', d: 'Complete all 6 quests', g: 150, icon: P_.book, v: (p) => p.stats.questsDone, m: 6 },
+  { id: 'perfect', t: 'Perfect Score', d: 'Get 5 / 5 on a quest quiz', g: 50, icon: P_.star, v: (p) => p.stats.perfect, m: 1 },
+  { id: 'first_win', t: 'Victor', d: 'Win your first battle', g: 40, icon: P_.sword, v: (p) => p.stats.battlesWon, m: 1 },
+  { id: 'dragon', t: 'Dragon Slayer', d: 'Defeat the Stone Dragon', g: 200, icon: P_.flame, v: (p) => p.stats.dragon, m: 1 },
+  { id: 'sharp', t: 'Sharp Mind', d: 'Answer 50 questions correctly', g: 100, icon: P_.bolt, v: (p) => p.stats.correct, m: 50 },
+  { id: 'level2', t: 'Rising Star', d: 'Reach level 2', g: 50, icon: P_.star, v: (p) => p.level, m: 2 },
+  { id: 'level5', t: 'Orb Master', d: 'Reach level 5', g: 150, icon: P_.trophy, v: (p) => p.level, m: 5 },
+  { id: 'streak3', t: 'On Fire', d: 'Claim the daily reward 3 days in a row', g: 60, icon: P_.flame, v: (p) => p.daily.streak, m: 3 },
+  { id: 'shopper', t: 'Treasure Hunter', d: 'Redeem a reward in the store', g: 30, icon: P_.store, v: (p) => p.stats.redeemed, m: 1 },
+  { id: 'stylist', t: 'Stylist', d: 'Save a customised hero', g: 20, icon: P_.user, v: (p) => p.stats.customized, m: 1 }
+];
+const CLASSMATES = [['Aigerim S.', 1850], ['Marco R.', 1610], ['Sofia B.', 1420], ['Dana K.', 1180], ['Luca M.', 960], ['Yuki T.', 740], ['Elena P.', 520], ['Arman T.', 360], ['Giulia F.', 210]];
+
+/* ---------------- persistence ---------------- */
+const freshProgress = () => ({
+  level: 1, xp: 0, xpToNext: 1000, gold: 40, totalXP: 0, avatar: { h: 2, b: 2, w: 2 }, quests: {},
+  daily: { day: '', prog: { quest: 0, win: 0, correct: 0 }, claimed: {}, streak: 0, lastReward: '' },
+  stats: { battlesWon: 0, battlesLost: 0, correct: 0, answered: 0, questsDone: 0, redeemed: 0, goldEarned: 0, customized: 0, perfect: 0, dragon: 0 },
+  ach: {}, inv: {}, eq: { frame: false, aura: false, theme: false }, boostUntil: 0, vouchers: [], weekly: { week: '', xp: 0 }, created: Date.now()
+});
+function demoProgress() {
+  const p = freshProgress();
+  Object.assign(p, { level: 3, xp: 420, xpToNext: 1440, gold: 260, totalXP: 2620, avatar: { h: 3, b: 3, w: 3 } });
+  p.quests = { q1: { done: true, best: 5 }, q4: { done: true, best: 4 }, q6: { done: true, best: 5 } };
+  Object.assign(p.stats, { battlesWon: 4, battlesLost: 1, correct: 38, answered: 47, questsDone: 3, perfect: 2, goldEarned: 420 });
+  p.ach = { first_quest: 1, perfect: 1, first_win: 1, level2: 1 };
+  p.daily.streak = 2; p.daily.lastReward = dayKey(Date.now() - 864e5);
+  p.inv = { frame: true }; p.eq.frame = true; p.weekly = { week: weekKey(), xp: 640 };
+  return p;
+}
+const DEFAULT_SETTINGS = { sfx: true, vol: 0.7, music: false, vibrate: true };
+function load() {
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) { d = null; }
+  if (!d || typeof d !== 'object') d = { users: {}, progress: {}, session: null, remember: true };
+  d.settings = Object.assign({}, DEFAULT_SETTINGS, d.settings || {});
+  d.users = d.users || {}; d.progress = d.progress || {};
+  if (!d.users.demo) { d.users.demo = { pass: hash('orbedu'), email: 'demo@orbedu.app', created: Date.now() }; d.progress.demo = demoProgress(); }
+  let tabAlive = false; try { tabAlive = !!sessionStorage.getItem('orbedu.tab'); } catch (e) {}
+  if (d.session && !d.remember && !tabAlive) d.session = null;
+  if (d.session && !d.users[d.session]) d.session = null;
+  return d;
+}
+let DB = load();
+function save() { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) { /* storage unavailable: keep in memory */ } }
+const P = () => DB.progress[DB.session];
+const user = () => DB.session;
+
+/* ---------------- sound engine (Web Audio, no files) ---------------- */
+const Sound = (() => {
+  let ctx = null, master = null, musicGain = null, musicTimer = null, step = 0, nextT = 0;
+  function ensure() {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+      try { ctx = new AC(); } catch (e) { return null; }
+      master = ctx.createGain(); master.gain.value = DB.settings.vol; master.connect(ctx.destination);
+      musicGain = ctx.createGain(); musicGain.gain.value = 0.0; musicGain.connect(master);
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  function tone(f, d, o = {}) {
+    const c = ensure(); if (!c) return;
+    const t = c.currentTime + (o.at || 0), osc = c.createOscillator(), g = c.createGain();
+    osc.type = o.type || 'sine'; osc.frequency.setValueAtTime(f, t);
+    if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + d);
+    const v = o.v == null ? 0.2 : o.v;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + (o.att || 0.006)); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    osc.connect(g); g.connect(o.dest || master); osc.start(t); osc.stop(t + d + 0.05);
+  }
+  function noise(d, o = {}) {
+    const c = ensure(); if (!c) return;
+    const t = c.currentTime + (o.at || 0), len = Math.floor(c.sampleRate * d), buf = c.createBuffer(1, len, c.sampleRate), data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = c.createBufferSource(); src.buffer = buf;
+    const flt = c.createBiquadFilter(); flt.type = o.ft || 'lowpass'; flt.frequency.value = o.f || 1500;
+    const g = c.createGain(); g.gain.value = o.v || 0.3;
+    src.connect(flt); flt.connect(g); g.connect(master); src.start(t);
+  }
+  const N = (n) => 440 * Math.pow(2, (n - 69) / 12);
+  const FX = {
+    tap: () => tone(720, 0.05, { type: 'triangle', v: 0.12 }),
+    nav: () => { tone(520, 0.06, { type: 'triangle', v: 0.12 }); tone(780, 0.07, { type: 'triangle', v: 0.1, at: 0.05 }); },
+    select: () => tone(880, 0.06, { type: 'sine', v: 0.14 }),
+    toggle: () => tone(600, 0.05, { type: 'square', v: 0.06, to: 900 }),
+    type: () => tone(1200, 0.02, { type: 'square', v: 0.03 }),
+    page: () => { noise(0.08, { f: 3000, ft: 'highpass', v: 0.08 }); tone(500, 0.08, { type: 'sine', v: 0.08, to: 700 }); },
+    success: () => [72, 76, 79].forEach((n, i) => tone(N(n), 0.18, { type: 'triangle', v: 0.16, at: i * 0.08 })),
+    correct: () => { tone(N(76), 0.12, { type: 'sine', v: 0.2 }); tone(N(83), 0.25, { type: 'sine', v: 0.2, at: 0.09 }); },
+    wrong: () => { tone(220, 0.18, { type: 'square', v: 0.08, to: 150 }); tone(160, 0.25, { type: 'square', v: 0.07, at: 0.12, to: 110 }); },
+    error: () => tone(180, 0.2, { type: 'sawtooth', v: 0.07, to: 120 }),
+    coin: () => { tone(N(83), 0.08, { type: 'square', v: 0.07 }); tone(N(88), 0.22, { type: 'square', v: 0.07, at: 0.07 }); },
+    purchase: () => [0, 1, 2].forEach((i) => { tone(N(84 + i * 3), 0.08, { type: 'square', v: 0.06, at: i * 0.07 }); }),
+    levelup: () => { [60, 64, 67, 72].forEach((n, i) => tone(N(n), 0.22, { type: 'triangle', v: 0.18, at: i * 0.11 })); tone(N(76), 0.6, { type: 'triangle', v: 0.18, at: 0.46 }); [88, 91, 96].forEach((n, i) => tone(N(n), 0.1, { type: 'sine', v: 0.06, at: 0.5 + i * 0.06 })); },
+    achieve: () => { [79, 84, 88].forEach((n, i) => tone(N(n), 0.25, { type: 'sine', v: 0.14, at: i * 0.07 })); },
+    attack: () => { noise(0.18, { f: 2400, v: 0.35 }); tone(300, 0.15, { type: 'sawtooth', v: 0.1, to: 80 }); },
+    crit: () => { noise(0.25, { f: 3500, v: 0.4 }); tone(500, 0.2, { type: 'sawtooth', v: 0.12, to: 60 }); tone(N(84), 0.15, { type: 'square', v: 0.05, at: 0.05 }); },
+    hurt: () => { noise(0.2, { f: 500, v: 0.45 }); tone(140, 0.2, { type: 'sine', v: 0.25, to: 60 }); },
+    defend: () => { tone(330, 0.25, { type: 'triangle', v: 0.14 }); tone(495, 0.3, { type: 'triangle', v: 0.1, at: 0.02 }); noise(0.05, { f: 5000, ft: 'highpass', v: 0.1 }); },
+    block: () => { tone(900, 0.12, { type: 'square', v: 0.06 }); tone(1350, 0.2, { type: 'triangle', v: 0.08, at: 0.03 }); },
+    heal: () => { tone(400, 0.5, { type: 'sine', v: 0.12, to: 1200 }); [84, 88, 91].forEach((n, i) => tone(N(n), 0.12, { type: 'sine', v: 0.06, at: 0.15 + i * 0.08 })); },
+    tick: () => tone(1000, 0.03, { type: 'square', v: 0.05 }),
+    victory: () => { [67, 72, 76, 79].forEach((n, i) => tone(N(n), 0.18, { type: 'square', v: 0.07, at: i * 0.12 })); tone(N(84), 0.7, { type: 'triangle', v: 0.18, at: 0.5 }); },
+    defeat: () => [67, 63, 60, 55].forEach((n, i) => tone(N(n), 0.3, { type: 'triangle', v: 0.14, at: i * 0.2 })),
+    start: () => { tone(N(60), 0.3, { type: 'triangle', v: 0.12 }); tone(N(67), 0.3, { type: 'triangle', v: 0.12, at: 0.12 }); tone(N(72), 0.5, { type: 'sine', v: 0.16, at: 0.24 }); },
+    swoosh: () => noise(0.25, { f: 1800, ft: 'bandpass', v: 0.2 })
+  };
+  const SONG = [57, 60, 64, 67, 53, 57, 60, 64, 48, 52, 55, 60, 55, 59, 62, 67];
+  function musicLoop() {
+    const c = ctx; if (!c) return;
+    while (nextT < c.currentTime + 0.3) {
+      const n = SONG[step % SONG.length];
+      tone(N(n), 0.5, { type: 'triangle', v: 0.05, dest: musicGain, at: Math.max(0, nextT - c.currentTime) });
+      if (step % 4 === 0) tone(N(n - 12), 1.2, { type: 'sine', v: 0.06, dest: musicGain, at: Math.max(0, nextT - c.currentTime) });
+      step++; nextT += 0.32;
+    }
+  }
+  return {
+    play(name) { if (!DB.settings.sfx) return; try { FX[name] && FX[name](); } catch (e) {} },
+    setVol(v) { if (master) master.gain.value = v; },
+    music(on) {
+      if (on) { if (!ensure()) return; musicGain.gain.value = 1; if (!musicTimer) { nextT = ctx.currentTime + 0.05; musicTimer = setInterval(musicLoop, 100); } }
+      else { if (musicTimer) { clearInterval(musicTimer); musicTimer = null; } if (musicGain) musicGain.gain.value = 0; }
+    },
+    unlock() { ensure(); }
+  };
+})();
+const buzz = (ms) => { if (DB.settings.vibrate && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} };
+
+/* ---------------- UI state ---------------- */
+const S = { screen: 'splash', err: '', search: '', subject: 'All', questId: 'q2', learn: null, battle: null, enemy: 'golem', tab: 'tangible', draft: null, modals: [], toast: null, fx: [] };
+let toastTimer = null, splashTimer = null, battleTimer = null;
+
+function go(screen, extra) {
+  Object.assign(S, extra || {}); S.screen = screen; S.err = extra && extra.err ? extra.err : '';
+  render(); const sc = document.querySelector('#app .scr'); if (sc) sc.scrollTop = 0;
+}
+function toast(text, kind) {
+  S.toast = { text, kind: kind || '' };
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { S.toast = null; const t = document.querySelector('.toast'); if (t) t.remove(); }, 2300);
+  const old = document.querySelector('.toast'); if (old) old.remove();
+  document.getElementById('app').insertAdjacentHTML('beforeend', toastHTML());
+}
+const toastHTML = () => S.toast ? `<div class="toast ${S.toast.kind}" role="status">${esc(S.toast.text)}</div>` : '';
+function modal(m) { S.modals.push(m); render(); }
+function closeModal() { S.modals.shift(); render(); }
+
+/* ---------------- game logic ---------------- */
+function boostActive(p) { return p.boostUntil > Date.now(); }
+function ensureDaily(p) {
+  const k = dayKey();
+  if (p.daily.day !== k) { p.daily.day = k; p.daily.prog = { quest: 0, win: 0, correct: 0 }; p.daily.claimed = {}; }
+  if (p.daily.lastReward && p.daily.lastReward !== k && p.daily.lastReward !== dayKey(Date.now() - 864e5)) p.daily.streak = 0;
+  const w = weekKey(); if (p.weekly.week !== w) p.weekly = { week: w, xp: 0 };
+}
+function addXP(n) {
+  const p = P(); const amount = Math.round(n * (boostActive(p) ? 1.5 : 1));
+  p.xp += amount; p.totalXP += amount; p.weekly.xp += amount;
+  const ups = [];
+  while (p.xp >= p.xpToNext) { p.xp -= p.xpToNext; p.level += 1; p.xpToNext = Math.round(p.xpToNext * 1.2); ups.push(p.level); }
+  ups.forEach((lv) => {
+    const unlocked = CLASSES.filter((c, i) => UNLOCK[i] === lv);
+    modal({ kind: 'level', badge: String(lv), badgeBg: 'var(--info)', title: 'Level ' + lv + '!', body: 'Great job, you just unlocked the next level!' + (unlocked.length ? '<br><b style="color:var(--text)">New hero gear: ' + unlocked.join(', ') + ' set</b>' : '<br>Your hero grows stronger: +10 max HP in battles.'), sound: 'levelup', confetti: true, actions: [{ label: 'Continue', cls: 'btn-accent' }] });
+  });
+  return amount;
+}
+function addGold(n) { const p = P(); p.gold += n; p.stats.goldEarned += n; }
+function track(kind, n) { const p = P(); ensureDaily(p); p.daily.prog[kind] = (p.daily.prog[kind] || 0) + (n || 1); }
+function checkAch() {
+  const p = P(); let any = false;
+  ACH.forEach((a) => {
+    if (!p.ach[a.id] && a.v(p) >= a.m) {
+      p.ach[a.id] = Date.now(); addGold(a.g); any = true;
+      modal({ kind: 'ach', badge: svgI(a.icon, 40, 2.2), badgeBg: 'var(--accent)', badgeFg: 'var(--on-accent)', title: 'Achievement unlocked', body: '<b style="color:var(--text)">' + a.t + '</b><br>' + a.d + '<br>+' + a.g + ' gold', sound: 'achieve', actions: [{ label: 'Nice!', cls: 'btn-accent' }] });
+    }
+  });
+  if (any) save();
+}
+const heroName = (p) => CLASSES[p.avatar.h];
+const maxHP = (p) => 90 + p.level * 10;
+
+/* ---------------- confetti ---------------- */
+function confetti() {
+  const cv = document.getElementById('confetti'), dev = cv.parentElement;
+  const W = cv.width = dev.clientWidth, H = cv.height = dev.clientHeight, g = cv.getContext('2d');
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cols = ['#FFB300', '#00BFFF', '#00BF63', '#F5F8FF', '#FF6B6B'];
+  const ps = Array.from({ length: 140 }, () => ({ x: W / 2 + (Math.random() - 0.5) * 60, y: H * 0.38, vx: (Math.random() - 0.5) * 9, vy: -Math.random() * 11 - 3, r: Math.random() * 6 + 3, c: cols[rnd(0, 4)], a: Math.random() * 6, s: (Math.random() - 0.5) * 0.3 }));
+  const t0 = performance.now();
+  (function f(t) {
+    g.clearRect(0, 0, W, H);
+    ps.forEach((p) => { p.vy += 0.28; p.x += p.vx; p.y += p.vy; p.a += p.s; g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.fillStyle = p.c; g.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); g.restore(); });
+    if (t - t0 < 2600) requestAnimationFrame(f); else g.clearRect(0, 0, W, H);
+  })(t0);
+}
+
+/* =========================================================
+   VIEWS
+   ========================================================= */
+const NAV_SCREENS = { home: 'home', leaders: 'home', battleSelect: 'home', matchmaking: 'home', quests: 'quests', quest: 'quests', store: 'store', profile: 'profile', customize: 'profile', achievements: 'profile', settings: 'profile' };
+function navHTML() {
+  const sec = NAV_SCREENS[S.screen]; if (!sec) return '';
+  const items = [['home', 'Home'], ['quests', 'Quests'], ['store', 'Store'], ['profile', 'Profile']];
+  return `<nav class="nav" aria-label="Main">${items.map(([k, l]) => `<button type="button" class="${sec === k ? 'on' : ''}" data-a="go" data-v="${k}" data-s="nav" aria-label="${l}" ${sec === k ? 'aria-current="page"' : ''}>${I[k](26, 1.9)}<span>${l}</span></button>`).join('')}</nav>`;
+}
+function topHeader(p) {
+  const pct = Math.round(p.xp / p.xpToNext * 100);
+  const boost = boostActive(p) ? `<span class="pill boost" title="XP Booster active">${I.bolt(14)} x1.5 · ${Math.ceil((p.boostUntil - Date.now()) / 3600e3)}h</span>` : '';
+  return `<div class="col" style="gap:10px">
+    <div class="row" style="gap:12px">
+      <button type="button" class="avbtn" data-a="go" data-v="profile" aria-label="Open profile">${heroSVG(p.avatar, 46, 46, true)}</button>
+      <div class="col grow"><span style="font-family:var(--display);font-weight:700;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(cap(user()))}</span><span class="sm muted">${heroName(p)} · Level ${p.level}</span></div>
+      ${boost}<span class="pill" aria-label="${p.gold} gold">${COIN}${p.gold}</span>
+    </div>
+    <div class="row"><span class="lvl">LVL ${p.level}</span><div class="bar" role="progressbar" aria-valuenow="${p.xp}" aria-valuemax="${p.xpToNext}" aria-label="Experience"><i style="width:${pct}%"></i></div><span class="xs muted" style="font-weight:700">${p.xp} / ${p.xpToNext} XP</span></div>
+  </div>`;
+}
+
+const V = {};
+V.splash = () => `<button type="button" class="splash" data-a="start" data-s="start" aria-label="Start Orb Edu">
+  ${orbSVG(190, 'sp')}
+  <span class="logo-t" style="font-size:44px;font-weight:800;letter-spacing:.06em">ORB EDU</span>
+  <span class="muted" style="font-size:17px;font-weight:600">Learn. Play. Achieve.</span>
+  <span class="muted xs" style="margin-top:60px;letter-spacing:.14em;font-weight:800">TAP TO START</span></button>`;
+
+V.login = () => `<div class="scr" style="padding:36px 26px 26px">
+  <div class="col" style="align-items:center;gap:6px">${orbSVG(96, 'lg')}<span class="logo-t" style="font-size:30px;font-weight:800;letter-spacing:.06em">ORB EDU</span></div>
+  <div class="col"><h1 class="h1">Login</h1><span class="muted sm">Glad you're back!</span></div>
+  ${S.err ? `<div class="err" role="alert">${esc(S.err)}</div>` : ''}
+  <form class="col" style="gap:14px" data-form="login" novalidate>
+    <label class="field">Username<input class="input" id="li-user" name="user" autocomplete="username" autocapitalize="none" placeholder="e.g. zhahanger.y" required></label>
+    <label class="field">Password<input class="input" id="li-pass" name="pass" type="password" autocomplete="current-password" placeholder="Your password" required></label>
+    <label class="row sm muted" style="gap:8px"><input type="checkbox" id="li-rem" checked style="width:18px;height:18px;accent-color:var(--accent)">Remember me</label>
+    <button class="btn btn-primary" type="submit">Log in</button>
+  </form>
+  <button type="button" class="link" style="align-self:center" data-a="go" data-v="forgot">Forgot password?</button>
+  <button type="button" class="btn btn-ghost" data-a="demo">${I.play(18)} Try the demo account</button>
+  <div class="divider">or continue with</div>
+  <div class="grid3">${['Google', 'Facebook', 'GitHub'].map((n) => `<button type="button" class="btn btn-ghost" style="min-height:46px;font-size:14px;padding:0" data-a="social" data-v="${n}">${n}</button>`).join('')}</div>
+  <div class="row sm muted" style="justify-content:center;gap:6px;margin-top:auto">New to Orb Edu?<button type="button" class="link" data-a="go" data-v="signup">Sign up</button></div>
+</div>`;
+
+V.signup = () => `<div class="scr" style="padding:16px 26px 26px">
+  <button type="button" class="back" data-a="go" data-v="login">${I.back(18)} Back to login</button>
+  <div class="col"><h1 class="h1">Sign up</h1><span class="muted sm">Just some details to get you in.</span></div>
+  ${S.err ? `<div class="err" role="alert">${esc(S.err)}</div>` : ''}
+  <form class="col" style="gap:14px" data-form="signup" novalidate>
+    <label class="field">Username<input class="input" id="su-user" autocomplete="username" autocapitalize="none" placeholder="3–16 letters, numbers, . or _"></label>
+    <label class="field">Email / Phone<input class="input" id="su-mail" autocomplete="email" placeholder="you@university.it"></label>
+    <label class="field">Password<input class="input" id="su-pass" type="password" autocomplete="new-password" placeholder="At least 6 characters"></label>
+    <label class="field">Confirm password<input class="input" id="su-pass2" type="password" autocomplete="new-password" placeholder="Repeat your password"></label>
+    <button class="btn btn-primary" type="submit">Create account</button>
+  </form>
+  <p class="xs muted" style="margin:0;text-align:center">Your account and progress are stored on this device.</p>
+</div>`;
+
+V.forgot = () => `<div class="scr" style="padding:16px 26px 26px">
+  <button type="button" class="back" data-a="go" data-v="login">${I.back(18)} Back to login</button>
+  <div class="col"><h1 class="h1">Reset password</h1><span class="muted sm">Choose a new password for your account.</span></div>
+  ${S.err ? `<div class="err" role="alert">${esc(S.err)}</div>` : ''}
+  <form class="col" style="gap:14px" data-form="reset" novalidate>
+    <label class="field">Username<input class="input" id="rs-user" autocapitalize="none" autocomplete="username"></label>
+    <label class="field">New password<input class="input" id="rs-pass" type="password" autocomplete="new-password" placeholder="At least 6 characters"></label>
+    <label class="field">Confirm new password<input class="input" id="rs-pass2" type="password" autocomplete="new-password"></label>
+    <button class="btn btn-primary" type="submit">Save new password</button>
+  </form>
+  <p class="xs muted" style="margin:0">In the university version this step sends a reset link to your student email.</p>
+</div>`;
+
+function leaderRows() {
+  const p = P(); const frac = (((new Date(Date.now() - 9 * 3600e3)).getDay() + 6) % 7 + 1) / 7;
+  const list = CLASSMATES.map(([n, x]) => ({ name: n, xp: Math.round(x * frac / 10) * 10 }));
+  list.push({ name: cap(user()) + ' (you)', xp: p.weekly.xp, me: true });
+  return list.sort((a, b) => b.xp - a.xp).map((l, i) => Object.assign(l, { rank: i + 1 }));
+}
+V.home = () => {
+  const p = P(); ensureDaily(p);
+  const k = dayKey(), claimedToday = p.daily.lastReward === k;
+  const nextStreak = claimedToday ? p.daily.streak : p.daily.streak + 1;
+  const reward = 20 + 5 * Math.min(nextStreak - 1, 6);
+  const tasks = TASKS.map((t) => {
+    const v = Math.min(p.daily.prog[t.id] || 0, t.goal), done = v >= t.goal, claimed = !!p.daily.claimed[t.id];
+    return `<div class="task"><span class="dot ${claimed ? 'on' : ''}">${claimed ? I.check(14, 3) : ''}</span>
+      <div class="grow"><div class="row" style="justify-content:space-between"><span style="font-weight:700;font-size:15px;${claimed ? 'text-decoration:line-through;color:var(--muted)' : ''}">${t.label}</span><span class="xs" style="font-weight:800;color:var(--info2)">+${t.xp} XP</span></div>
+      <div class="row" style="gap:8px"><div class="mini grow"><i style="width:${v / t.goal * 100}%"></i></div><span class="xs muted">${v}/${t.goal}</span></div></div>
+      ${done && !claimed ? `<button type="button" class="claim" data-a="claimTask" data-v="${t.id}" data-s="none">Claim</button>` : ''}</div>`;
+  }).join('');
+  const leaders = leaderRows().slice(0, 3).map((l) => `<div class="lead">${I.star(18)}<span style="width:20px;font-weight:800" class="muted">${l.rank}</span><span class="grow" style="font-weight:700">${esc(l.name)}</span><span style="font-weight:800;color:var(--gold2)">${l.xp.toLocaleString('en-US')} XP</span></div>`).join('');
+  return `<div class="scr">${topHeader(p)}
+    <div class="daily"><span class="flame">${I.flame(24)}</span><div class="grow col"><b style="font-family:var(--display)">Daily reward</b><span class="sm muted">${claimedToday ? 'Day ' + p.daily.streak + ' streak · come back tomorrow' : 'Day ' + nextStreak + ' streak · +' + reward + ' gold'}</span></div>
+      <button type="button" class="claim ${claimedToday ? 'off' : ''}" data-a="claimDaily" data-s="none" ${claimedToday ? 'aria-disabled="true"' : ''}>${claimedToday ? 'Claimed' : 'Claim'}</button></div>
+    <div class="card col" style="gap:4px"><div class="row" style="justify-content:space-between;margin-bottom:4px"><div class="col"><h2 class="h2">Active Quests</h2><span class="xs muted">Resets every day at 9 am</span></div><button type="button" class="link sm" data-a="go" data-v="quests">All quests</button></div>${tasks}</div>
+    <button type="button" class="btn btn-accent battle-cta" data-a="go" data-v="battleSelect" data-s="swoosh">${I.sword(26, 2.4)} Let's Battle!</button>
+    <div class="card col" style="gap:2px;padding:14px 16px"><div class="row" style="justify-content:space-between"><h2 class="h2">Top Leaders</h2><button type="button" class="link sm" data-a="go" data-v="leaders">See all</button></div>${leaders}</div>
+  </div>`;
+};
+
+V.leaders = () => {
+  const rows = leaderRows().map((l) => `<div class="item" style="${l.me ? 'background:var(--primary);border-color:var(--primary);color:#fff' : ''}"><span class="dot" style="${l.rank <= 3 ? 'background:var(--accent);border-color:var(--accent);color:var(--on-accent)' : ''};font-weight:800;font-size:13px;width:32px;height:32px">${l.rank}</span><span class="grow" style="font-weight:700">${esc(l.name)}</span><span style="font-weight:800">${l.xp.toLocaleString('en-US')} XP</span></div>`).join('');
+  return `<div class="scr"><button type="button" class="back" data-a="go" data-v="home">${I.back(18)} Home</button><h1 class="h1">Leaderboard</h1><span class="sm muted">This week's XP · Design &amp; Programming class. Resets every Monday.</span>${rows}</div>`;
+};
+
+function questListHTML() {
+  const p = P(), term = S.search.trim().toLowerCase();
+  const list = QUESTS.filter((q) => (S.subject === 'All' || q.subject === S.subject) && (!term || (q.title + ' ' + q.subject).toLowerCase().includes(term)));
+  if (!list.length) return `<div class="muted" style="text-align:center;padding:30px 10px">No quests match. Try another word or subject.</div>`;
+  return list.map((q) => {
+    const st = p.quests[q.id]; const done = st && st.done;
+    return `<button type="button" class="item ${done ? 'done' : ''}" data-a="openQuest" data-v="${q.id}">
+      <div class="grow col" style="gap:3px"><span style="font-family:var(--display);font-weight:700;font-size:15px;text-transform:uppercase">${q.title}</span><span class="sm muted">${q.subject} · ${done ? 'Completed · best ' + st.best + '/5' : 'Available'}</span></div>
+      <div class="col" style="align-items:flex-end;gap:3px"><span style="font-weight:800;color:var(--info2)">+${q.xp} XP</span><span class="stars" aria-label="Difficulty ${q.diff} of 3">${'★'.repeat(q.diff)}${'☆'.repeat(3 - q.diff)}</span></div></button>`;
+  }).join('');
+}
+V.quests = () => {
+  const p = P(); const done = QUESTS.filter((q) => p.quests[q.id] && p.quests[q.id].done).length;
+  return `<div class="scr"><div class="row" style="justify-content:space-between"><h1 class="h1">Quests</h1><span class="pill">${done} / ${QUESTS.length} done</span></div>
+    <label class="row input" style="gap:10px" for="qsearch">${I.search(18)}<input id="qsearch" type="search" placeholder="Search quests" value="${esc(S.search)}" style="flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:16px" aria-label="Search quests"></label>
+    <label class="field label" for="qsubject">Filter by subject<select class="input" id="qsubject" style="letter-spacing:0;text-transform:none">${['All', 'Programming', 'Design', 'Arts'].map((s) => `<option value="${s}" ${S.subject === s ? 'selected' : ''}>${s === 'All' ? 'All subjects' : s}</option>`).join('')}</select></label>
+    <div class="col" id="qlist" style="gap:10px">${questListHTML()}</div></div>`;
+};
+
+V.quest = () => {
+  const q = QUESTS.find((x) => x.id === S.questId), st = P().quests[q.id];
+  return `<div class="scr"><button type="button" class="back" data-a="go" data-v="quests">${I.back(18)} Quests</button>
+    <span class="chip">${q.subject.toUpperCase()}</span><h1 class="h1" style="font-size:28px">${q.title}</h1>
+    <div class="row sm" style="gap:14px;font-weight:700"><span class="stars">${'★'.repeat(q.diff)}${'☆'.repeat(3 - q.diff)}</span><span class="muted">${['Easy', 'Medium', 'Hard'][q.diff - 1]} · 3 lessons · 5 questions</span></div>
+    <p style="margin:0;font-size:15px;line-height:1.55" class="muted">${q.desc}</p>
+    <div class="card col" style="gap:10px"><span class="label">Mission steps</span>${q.lessons.map((l, i) => `<div class="row" style="font-size:15px"><span class="dot" style="font-size:12px;font-weight:800">${i + 1}</span>${l.t}</div>`).join('')}<div class="row" style="font-size:15px"><span class="dot" style="font-size:12px;font-weight:800">${I.star(13)}</span>Pass the quiz (4 of 5 correct)</div></div>
+    <div class="grid2"><div class="card col" style="padding:12px"><span class="xs muted" style="font-weight:700">Reward</span><span style="font-family:var(--display);font-weight:700;font-size:20px;color:var(--info2)">+${st && st.done ? Math.round(q.xp * 0.25) : q.xp} XP</span></div><div class="card col" style="padding:12px"><span class="xs muted" style="font-weight:700">${st && st.done ? 'Best score' : 'Bonus'}</span><span style="font-family:var(--display);font-weight:700;font-size:20px;color:var(--gold2)">${st && st.done ? st.best + ' / 5' : '+' + q.gold + ' gold'}</span></div></div>
+    ${st && st.done ? '<span class="xs muted">You already completed this quest. Replays are practice and give 25% XP.</span>' : ''}
+    <button type="button" class="btn btn-accent" style="margin-top:auto" data-a="startQuest" data-s="start">${I.play(18)} ${st && st.done ? 'Replay quest' : 'Start quest'}</button></div>`;
+};
+
+V.learn = () => {
+  const L = S.learn, q = QUESTS.find((x) => x.id === L.id), total = q.lessons.length + q.quiz.length;
+  const pos = L.phase === 'lesson' ? L.page : L.phase === 'quiz' ? q.lessons.length + L.qi : total;
+  const bar = `<div class="row" style="gap:12px"><button type="button" class="arrow" style="background:var(--surface2);width:40px;height:40px" data-a="quitQuest" aria-label="Leave quest">${I.close(18)}</button><div class="prog grow">${Array.from({ length: total }, (_, i) => `<i class="${i < pos ? 'on' : ''}"></i>`).join('')}</div></div>`;
+  if (L.phase === 'lesson') {
+    const l = q.lessons[L.page];
+    return `<div class="scr">${bar}<span class="label">${q.title} · Lesson ${L.page + 1} of ${q.lessons.length}</span>
+      <div class="lesson"><span class="ico" style="background:rgba(0,191,255,.12);color:var(--info)">${I.book(24)}</span><h2 class="h1" style="font-size:23px">${l.t}</h2><p>${l.p}</p>${l.c ? `<div class="code">${esc(l.c)}</div>` : ''}</div>
+      <div class="grid2" style="margin-top:auto">${L.page > 0 ? `<button type="button" class="btn btn-ghost" data-a="lessonPrev" data-s="page">${I.back(18)} Back</button>` : '<span></span>'}<button type="button" class="btn btn-primary" data-a="lessonNext" data-s="page">${L.page === q.lessons.length - 1 ? 'Start quiz' : 'Next'} ${I.next(18)}</button></div></div>`;
+  }
+  if (L.phase === 'quiz') {
+    const Q = L.order[L.qi];
+    const opts = Q.opts.map((o, i) => {
+      let cls = ''; if (L.answered) cls = i === Q.correct ? 'ok' : i === L.picked ? 'no' : 'dim';
+      return `<button type="button" class="opt ${cls}" data-a="quizPick" data-v="${i}" data-s="none" ${L.answered ? 'aria-disabled="true"' : ''}><span class="k">${'ABCD'[i]}</span><span class="grow">${esc(o)}</span>${L.answered && i === Q.correct ? I.check(20, 3) : ''}</button>`;
+    }).join('');
+    const ok = L.picked === Q.correct;
+    return `<div class="scr">${bar}<div class="row" style="justify-content:space-between"><span class="label">Question ${L.qi + 1} of ${L.order.length}</span><span class="pill" style="font-size:12px">${L.score} correct</span></div>
+      <h2 class="h1" style="font-size:22px">${esc(Q.q)}</h2><div class="col" style="gap:10px">${opts}</div>
+      ${L.answered ? `<div class="explain ${ok ? 'ok' : 'no'}"><b>${ok ? 'Correct!' : 'Not quite.'}</b> ${esc(Q.e)}</div><button type="button" class="btn btn-primary" style="margin-top:auto" data-a="quizNext" data-s="page">${L.qi === L.order.length - 1 ? 'See results' : 'Next question'} ${I.next(18)}</button>` : '<span class="sm muted" style="margin-top:auto;text-align:center">Tap an answer to check it.</span>'}</div>`;
+  }
+  const pass = L.score >= 4, pct = L.score / 5, C = 2 * Math.PI * 64;
+  return `<div class="scr" style="align-items:stretch">${bar}
+    <div class="ring"><svg width="150" height="150" viewBox="0 0 150 150" aria-hidden="true"><circle cx="75" cy="75" r="64" fill="none" stroke="#12315C" stroke-width="12"/><circle cx="75" cy="75" r="64" fill="none" stroke="${pass ? '#00BF63' : '#FF6B6B'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C * pct} ${C}" transform="rotate(-90 75 75)"/></svg><b>${L.score}/5</b></div>
+    <h1 class="h1" style="text-align:center">${pass ? (L.score === 5 ? 'Perfect score!' : 'Quest complete!') : 'Almost there'}</h1>
+    <p class="muted" style="margin:0;text-align:center;line-height:1.5">${pass ? 'You passed ' + esc(q.title) + '.' : 'You need 4 of 5 correct to pass. Review the lessons and try again.'}</p>
+    ${pass ? `<div class="grid2"><div class="card col" style="padding:12px;text-align:center"><span class="xs muted">XP earned</span><b style="font-family:var(--display);font-size:22px;color:var(--info2)">+${L.xpGot}</b></div><div class="card col" style="padding:12px;text-align:center"><span class="xs muted">Gold earned</span><b style="font-family:var(--display);font-size:22px;color:var(--gold2)">+${L.goldGot}</b></div></div>` : ''}
+    <div class="col" style="gap:10px;margin-top:auto">${pass ? '' : `<button type="button" class="btn btn-accent" data-a="startQuest" data-s="start">Try again</button>`}<button type="button" class="btn ${pass ? 'btn-accent' : 'btn-ghost'}" data-a="go" data-v="quests">Back to quests</button></div></div>`;
+};
+
+V.battleSelect = () => {
+  const p = P();
+  const cards = ENEMIES.map((e) => {
+    const locked = p.level < e.level;
+    return `<button type="button" class="enemy-card ${locked ? 'locked' : ''}" data-a="fight" data-v="${e.id}" data-s="none">${enemySVG(e.id, 76, 88)}
+      <div class="grow col" style="gap:3px"><span style="font-family:var(--display);font-weight:700;font-size:17px">${e.name}</span><span class="xs muted">${e.desc}</span>
+      <span class="xs" style="font-weight:800">${locked ? I.lock(12) + ' Unlocks at level ' + e.level : `HP ${e.hp} · ATK ${e.atk}`}</span></div>
+      <div class="col" style="align-items:flex-end;gap:2px"><span class="xs" style="font-weight:800;color:var(--info2)">+${e.xp} XP</span><span class="xs" style="font-weight:800;color:var(--gold2)">+${e.gold} g</span></div></button>`;
+  }).join('');
+  return `<div class="scr"><button type="button" class="back" data-a="go" data-v="home">${I.back(18)} Home</button><h1 class="h1">Choose your opponent</h1>
+    <span class="sm muted">Answer questions to charge stamina, then spend it on Attack, Defend or Heal. You have ${maxHP(p)} HP at level ${p.level}.</span>
+    <button type="button" class="enemy-card online" data-a="online" data-s="swoosh"><span style="width:76px;display:flex;justify-content:center;color:var(--info2)">${svgI(P_.globe, 54, 1.6)}</span>
+      <div class="grow col" style="gap:3px"><span class="live">${PLAYERS_ONLINE()} PLAYERS ONLINE</span><span style="font-family:var(--display);font-weight:700;font-size:17px">Online battle</span><span class="xs muted">Duel another student in real time. They answer, attack and defend too.</span><span class="xs" style="font-weight:800">Rating ${p.rating || 1000} · ${(p.stats.pvpWon || 0)}W ${(p.stats.pvpLost || 0)}L</span></div>
+      <div class="col" style="align-items:flex-end;gap:2px"><span class="xs" style="font-weight:800;color:var(--info2)">+180 XP</span><span class="xs" style="font-weight:800;color:var(--gold2)">+50 g</span></div></button>
+    <span class="label" style="margin-top:4px">Practice against monsters</span>${cards}
+    <div class="card sm muted" style="line-height:1.55"><b style="color:var(--text)">How battles work</b><br>Correct answer +5 stamina · answer within 8 s for +2 more · wrong answer or time out: the enemy hits you. Attack 3 · Defend 2 · Heal 4 stamina.</div></div>`;
+};
+
+V.battle = () => {
+  const B = S.battle, p = P(), e = B.pvp ? { name: B.bot.name } : ENEMIES.find((x) => x.id === B.enemy), Q = B.q;
+  const longest = Math.max(...Q.opts.map((o) => o.length)), ofs = longest > 28 ? 12.5 : longest > 18 ? 13.5 : 14.5;
+  const opts = Q.opts.map((o, i) => {
+    let cls = i === B.picked ? 'sel' : ''; if (B.reveal) cls = i === Q.correct ? 'ok' : i === B.picked ? 'no' : 'dim';
+    return `<button type="button" class="opt ${cls}" style="font-size:${ofs}px" data-a="bPick" data-v="${i}" data-s="select">${esc(o)}</button>`;
+  }).join('');
+  const tone = { good: '#5BE39A', bad: '#FF8A8A', info: 'var(--info2)', muted: 'var(--muted)' }[B.tone];
+  const acts = [['attack', 'Attack', 3, P_.sword], ['defend', 'Defend', 2, P_.shield], ['heal', 'Heal', 4, P_.heart]].map(([k, l, c, ic]) => `<button type="button" class="act ${k} ${B.stamina < c ? 'low' : ''}" data-a="bAct" data-v="${k}" data-s="none">${svgI(ic, 26)}<span>${l}</span><small>${c} stamina</small></button>`).join('');
+  return `<div class="scr" style="gap:10px;padding-top:10px">
+    <div class="row" style="justify-content:space-between"><button type="button" class="back" data-a="flee">${I.back(18)} Flee</button>${B.pvp ? `<span class="live">LIVE · ONLINE</span>` : `<span style="font-family:var(--display);font-weight:700">Round ${B.round}</span>`}<span class="pill" style="font-size:12px">${COIN}${p.gold}</span></div>
+    <div class="arena">
+      <div class="fighter" id="f-me">${heroSVG(p.avatar, 70, 116, false, 'Your hero')}<span class="nm">You · ${B.pHP}/${B.pMax}</span><div class="hp"><i style="width:${B.pHP / B.pMax * 100}%;background:var(--good)"></i></div>${B.shield ? `<span class="xs" style="font-weight:800;color:var(--info2)">${I.shield(12)} SHIELD UP</span>` : '<span class="xs">&nbsp;</span>'}</div>
+      ${B.pvp ? `<div class="fighter" id="f-foe"><div style="transform:scaleX(-1)">${heroSVG(B.bot.avatar, 70, 116, false, B.bot.name + ' hero')}</div><span class="nm">${esc(B.bot.name)} · ${B.eHP}/${B.eMax}</span><div class="hp"><i style="width:${B.eHP / B.eMax * 100}%;background:var(--bad)"></i></div><div class="foe-meta"><span class="xs" style="font-weight:800">${B.bot.shield ? I.shield(12) : ''}${B.bot.stamina}</span><div class="mini"><i style="width:${B.bot.stamina / 20 * 100}%"></i></div></div><span class="xs muted" id="bot-status">${esc(B.bot.status)}</span></div>` : `<div class="fighter" id="f-foe">${enemySVG(e.id, 96, 112)}<span class="nm">${e.name} · ${B.eHP}/${B.eMax}</span><div class="hp"><i style="width:${B.eHP / B.eMax * 100}%;background:var(--bad)"></i></div><span class="xs">&nbsp;</span></div>`}
+    </div>
+    <div class="card col" style="gap:8px;padding:14px">
+      <div class="row xs muted" style="justify-content:space-between;font-weight:800;letter-spacing:.06em"><span>QUESTION ${B.qn}</span><span>${esc(Q.s.toUpperCase())}</span></div>
+      <span class="bq" style="font-size:${Q.q.length > 70 ? 15 : Q.q.length > 48 ? 16 : 18}px">${esc(Q.q)}</span>
+      <div class="timer" aria-hidden="true"><i id="tbar" style="width:${B.reveal ? 0 : 100}%"></i></div>
+      <div class="qopts">${opts}</div>
+      <div class="grid2"><button type="button" class="btn btn-ghost" style="min-height:42px;font-size:14px" data-a="bSkip">Skip</button><button type="button" class="btn btn-accent" style="min-height:42px;font-size:15px" data-a="bConfirm" data-s="none">Confirm</button></div>
+    </div>
+    <div class="msg" style="color:${tone}" role="status">${esc(B.msg)}</div>${B.pvp && B.feed.length ? `<div class="feed">${B.feed.slice(0, 1).map((f) => `<span style="color:${f.c}">${esc(f.t)}</span>`).join('')}</div>` : ''}
+    <div class="row"><span class="xs" style="font-weight:800;letter-spacing:.06em">STAMINA</span><div class="bar"><i style="width:${B.stamina / 20 * 100}%"></i></div><span class="sm" style="font-weight:800">${B.stamina}/20</span></div>
+    <div class="acts">${acts}</div></div>`;
+};
+
+V.store = () => {
+  const p = P();
+  const items = ITEMS[S.tab].map((it) => {
+    const own = !!p.inv[it.id], eq = p.eq[it.id];
+    let price = `<span class="price ${p.gold < it.cost ? 'no' : ''}">${it.cost} g</span>`;
+    if (it.equip && own) price = `<span class="price own">${eq ? 'Equipped' : 'Equip'}</span>`;
+    if (it.boost && boostActive(p)) price = `<span class="price own">Active</span>`;
+    return `<button type="button" class="item" data-a="buy" data-v="${it.id}" data-s="none"><span class="ico">${svgI(it.icon, 24, 1.8)}</span><div class="grow col" style="gap:2px"><span style="font-family:var(--display);font-weight:700;font-size:15px">${it.name}</span><span class="sm muted">${it.desc}</span></div>${price}</button>`;
+  }).join('');
+  const vouchers = S.tab === 'tangible' && p.vouchers.length ? `<span class="label" style="margin-top:6px">My vouchers</span>${p.vouchers.slice().reverse().map((v) => `<div class="voucher"><div class="grow col"><b style="font-size:14px">${esc(v.name)}</b><code>${esc(v.code)}</code><span class="xs muted">${new Date(v.date).toLocaleDateString('en-GB')}</span></div><button type="button" class="arrow" style="background:var(--surface2)" data-a="copy" data-v="${esc(v.code)}" aria-label="Copy code ${esc(v.code)}">${I.copy(18)}</button></div>`).join('')}` : '';
+  return `<div class="scr"><div class="row" style="justify-content:space-between"><h1 class="h1">Reward Store</h1><span class="pill">${COIN}${p.gold}</span></div>
+    <div class="seg" role="tablist"><button type="button" role="tab" aria-selected="${S.tab === 'tangible'}" class="${S.tab === 'tangible' ? 'on' : ''}" data-a="tab" data-v="tangible">TANGIBLE</button><button type="button" role="tab" aria-selected="${S.tab === 'digital'}" class="${S.tab === 'digital' ? 'on' : ''}" data-a="tab" data-v="digital">DIGITAL</button></div>
+    <span class="sm muted">${S.tab === 'tangible' ? 'Real campus rewards. Show the voucher code at the counter.' : 'Cosmetics and boosts for your hero. Tap an owned item to equip it.'}</span>
+    ${items}${vouchers}</div>`;
+};
+
+function stageHTML(p, av, w, h, label) {
+  const stars = p.eq.theme ? `<svg class="stars-bg" viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${Array.from({ length: 40 }, (_, i) => `<circle cx="${(i * 73) % 300}" cy="${(i * 131) % 230}" r="${(i % 3) * 0.5 + 0.6}" fill="#E6EEFF" opacity="${0.4 + (i % 4) * 0.15}"/>`).join('')}</svg>` : '';
+  return `<div class="stage ${p.eq.theme ? 'theme' : ''}">${stars}<div class="floor"></div>${p.eq.aura ? '<div class="aura"></div>' : ''}${p.eq.frame ? '<div class="frame"></div>' : ''}<div style="position:relative">${heroSVG(av, w, h, false, label)}</div></div>`;
+}
+V.profile = () => {
+  const p = P(), s = p.stats, ach = ACH.filter((a) => p.ach[a.id]).length;
+  const acc = s.answered ? Math.round(s.correct / s.answered * 100) + '%' : '–';
+  const winr = s.battlesWon + s.battlesLost ? Math.round(s.battlesWon / (s.battlesWon + s.battlesLost) * 100) + '%' : '–';
+  const doneQ = QUESTS.filter((q) => p.quests[q.id] && p.quests[q.id].done).length;
+  return `<div class="scr"><div class="row"><div class="col grow"><span style="font-family:var(--display);font-weight:700;font-size:21px;overflow:hidden;text-overflow:ellipsis">${esc(cap(user()))}</span><span class="sm muted">${heroName(p)} · Sapienza University of Rome</span></div><button type="button" class="arrow" style="background:var(--surface2)" data-a="go" data-v="settings" aria-label="Settings">${I.gear(20)}</button></div>
+    <div class="row"><span class="lvl">LVL ${p.level}</span><div class="bar"><i style="width:${p.xp / p.xpToNext * 100}%"></i></div><span class="xs muted" style="font-weight:700">${p.xp} / ${p.xpToNext} XP</span></div>
+    ${stageHTML(p, p.avatar, 168, 280, 'Your hero: ' + HEADS[p.avatar.h].n + ', ' + BODIES[p.avatar.b].n + ', ' + WEAPONS[p.avatar.w].n)}
+    <button type="button" class="btn btn-primary" data-a="customize">Customize your character</button>
+    <button type="button" class="btn btn-accent" data-a="go" data-v="achievements">${I.trophy(20)} Achievements · ${ach} of ${ACH.length}</button>
+    <div class="grid3"><div class="stat"><b>${doneQ}/6</b><span>Quests</span></div><div class="stat"><b>${s.battlesWon}</b><span>Battles won</span></div><div class="stat"><b>${winr}</b><span>Win rate</span></div><div class="stat"><b>${acc}</b><span>Accuracy</span></div><div class="stat"><b>${p.totalXP.toLocaleString('en-US')}</b><span>Total XP</span></div><div class="stat"><b>${s.redeemed}</b><span>Rewards</span></div></div>
+  </div>`;
+};
+
+V.customize = () => {
+  const p = P(), d = S.draft;
+  const rows = [['h', 'Head', HEADS], ['b', 'Body', BODIES], ['w', 'Weapon', WEAPONS]].map(([k, l, arr]) => {
+    const i = d[k], locked = p.level < UNLOCK[i];
+    return `<div class="part"><button type="button" class="arrow" data-a="part" data-v="${k}:-1" data-s="select" aria-label="Previous ${l}">${I.back(18, 2.5)}</button>
+      <div class="grow col" style="align-items:center"><span class="label">${l}</span><span style="font-family:var(--display);font-weight:700;font-size:15px">${arr[i].n}</span><span class="xs ${locked ? '' : 'muted'}" style="${locked ? 'color:#FFC94D;font-weight:800' : ''}">${locked ? I.lock(11) + ' Unlocks at level ' + UNLOCK[i] : (i + 1) + ' / 5'}</span></div>
+      <button type="button" class="arrow" data-a="part" data-v="${k}:1" data-s="select" aria-label="Next ${l}">${I.next(18, 2.5)}</button></div>`;
+  }).join('');
+  return `<div class="scr" style="gap:10px"><button type="button" class="back" data-a="go" data-v="profile">${I.back(18)} Profile</button><h1 class="h1" style="text-align:center;font-size:22px">Character Customization</h1>
+    ${stageHTML(p, d, 140, 234, 'Preview')}${rows}
+    <div class="grid2"><button type="button" class="btn btn-ghost" data-a="randomHero" data-s="swoosh">Randomize</button><button type="button" class="btn btn-accent" data-a="saveHero" data-s="none">Save</button></div></div>`;
+};
+
+V.achievements = () => {
+  const p = P();
+  const rows = ACH.map((a) => {
+    const on = !!p.ach[a.id], v = Math.min(a.v(p), a.m);
+    return `<div class="ach ${on ? 'on' : ''}"><span class="medal">${svgI(on ? a.icon : P_.lock, 22)}</span><div class="grow col" style="gap:2px"><b style="font-family:var(--display);font-size:15px">${a.t}</b><span class="sm muted">${a.d}</span>${on ? '' : `<div class="mini"><i style="width:${v / a.m * 100}%"></i></div>`}</div><span class="xs" style="font-weight:800;text-align:right;color:${on ? '#FFC94D' : 'var(--muted)'}">${on ? 'Unlocked' : v + ' / ' + a.m}<br><span class="muted">+${a.g} g</span></span></div>`;
+  }).join('');
+  return `<div class="scr" style="gap:10px"><button type="button" class="back" data-a="go" data-v="profile">${I.back(18)} Profile</button><h1 class="h1">Achievements</h1><span class="sm muted">${ACH.filter((a) => p.ach[a.id]).length} of ${ACH.length} unlocked. Each one pays out gold.</span>${rows}</div>`;
+};
+
+V.settings = () => {
+  const st = DB.settings, u = DB.users[user()];
+  const sw = (k, label, ic, sub) => `<button type="button" class="setrow" data-a="toggle" data-v="${k}" data-s="toggle" role="switch" aria-checked="${!!st[k]}"><span class="ico" style="width:40px;height:40px">${I[ic](20)}</span><span class="grow col"><b>${label}</b><span class="xs muted">${sub}</span></span><span class="switch ${st[k] ? 'on' : ''}"></span></button>`;
+  return `<div class="scr"><button type="button" class="back" data-a="go" data-v="profile">${I.back(18)} Profile</button><h1 class="h1">Settings</h1>
+    <div class="card col" style="padding:6px 16px">${sw('sfx', 'Sound effects', 'sound', 'Clicks, rewards and battle sounds')}
+      <div class="setrow"><span class="ico" style="width:40px;height:40px">${I.sound(20)}</span><label class="grow col" for="vol"><b>Volume</b><input type="range" id="vol" min="0" max="1" step="0.05" value="${st.vol}"></label></div>
+      ${sw('music', 'Background music', 'music', 'A calm loop while you learn')}${sw('vibrate', 'Vibration', 'phone', 'On supported phones')}</div>
+    <div class="card col" style="padding:6px 16px"><div class="setrow"><span class="ico" style="width:40px;height:40px">${I.user(20)}</span><span class="grow col"><b>${esc(user())}</b><span class="xs muted">${esc(u.email || '')} · member since ${new Date(u.created).toLocaleDateString('en-GB')}</span></span></div>
+      <button type="button" class="setrow" data-a="resetAsk"><span class="ico" style="width:40px;height:40px;color:var(--bad)">${I.reset(20)}</span><span class="grow col"><b>Reset progress</b><span class="xs muted">Start again from level 1</span></span></button>
+      <button type="button" class="setrow" data-a="logout"><span class="ico" style="width:40px;height:40px">${I.logout(20)}</span><span class="grow col"><b>Log out</b><span class="xs muted">Your progress stays saved</span></span></button></div>
+    <p class="xs muted" style="margin:0;text-align:center;line-height:1.6">Orb Edu 1.0 · Gamified learning platform<br>Thesis project by Zhahanger Yerzhan</p></div>`;
+};
+
+function modalHTML() {
+  const m = S.modals[0]; if (!m) return '';
+  return `<div class="modal-bg"><div class="modal" role="dialog" aria-modal="true" aria-label="${esc(m.title.replace(/<[^>]+>/g, ''))}">
+    <span class="badge" style="background:${m.badgeBg || 'var(--surface2)'};color:${m.badgeFg || 'var(--on-accent)'}">${m.badge || ''}</span>
+    <h2 class="h1" style="font-size:24px">${m.title}</h2><p>${m.body || ''}</p>
+    <div class="col" style="gap:8px;width:100%;margin-top:6px">${m.actions.map((a, i) => `<button type="button" class="btn ${a.cls || 'btn-ghost'}" data-a="modal" data-v="${i}" data-s="${a.s || 'tap'}">${a.label}</button>`).join('')}</div></div></div>`;
+}
+
+let lastModal = null;
+function render() {
+  const app = document.getElementById('app');
+  if (!['splash', 'login', 'signup', 'forgot'].includes(S.screen) && !user()) S.screen = 'login';
+  const body = (V[S.screen] || V.home)();
+  app.innerHTML = body + navHTML() + modalHTML() + toastHTML();
+  const m = S.modals[0];
+  if (m && m !== lastModal) { lastModal = m; if (m.sound) Sound.play(m.sound); if (m.confetti) confetti(); if (m.kind === 'level' || m.kind === 'ach') buzz([30, 40, 60]); }
+  if (!m) lastModal = null;
+  runFx();
+}
+function runFx() {
+  const list = S.fx; S.fx = [];
+  list.forEach((f) => {
+    const el = document.getElementById(f.id); if (!el) return;
+    if (f.shake && el.animate) el.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(0)' }], { duration: 380 });
+    if (f.text) {
+      const s = document.createElement('span'); s.className = 'float'; s.textContent = f.text; s.style.color = f.color || '#fff'; el.appendChild(s);
+      if (s.animate) s.animate([{ transform: 'translate(-50%,0)', opacity: 1 }, { transform: 'translate(-50%,-40px)', opacity: 0 }], { duration: 1000, easing: 'ease-out', fill: 'forwards' });
+      setTimeout(() => s.remove(), 1000);
+    }
+  });
+}
+
+/* =========================================================
+   ACTIONS
+   ========================================================= */
+function login(name, remember) {
+  DB.session = name; DB.remember = remember;
+  try { sessionStorage.setItem('orbedu.tab', '1'); } catch (e) {}
+  if (!DB.progress[name]) DB.progress[name] = freshProgress();
+  ensureDaily(P()); save(); Sound.play('success'); go('home');
+  if (DB.settings.music) Sound.music(true);
+}
+function newQuestion(exclude) {
+  let pool = BANK.filter((x) => x !== exclude);
+  const raw = pool[rnd(0, pool.length - 1)];
+  const order = shuffle([0, 1, 2, 3]);
+  return { q: raw.q, s: raw.s || 'General', opts: order.map((i) => raw.o[i]), correct: order.indexOf(raw.a), raw };
+}
+function startBattle(id) {
+  const p = P(), e = ENEMIES.find((x) => x.id === id), hp = maxHP(p);
+  S.battle = { enemy: id, eHP: e.hp, eMax: e.hp, pHP: hp, pMax: hp, stamina: 5, shield: false, round: 1, qn: 1, q: newQuestion(), picked: -1, reveal: false, qStart: Date.now(), msg: 'Answer to charge stamina, then attack!', tone: 'muted', lastTick: 0, over: false };
+  go('battle'); Sound.play('start'); startTimer();
+}
+function nextBattleQuestion() { const B = S.battle; B.q = newQuestion(B.q.raw); B.picked = -1; B.reveal = false; B.qn++; B.qStart = Date.now(); B.lastTick = 0; }
+const QTIME = 20000;
+function startTimer() {
+  clearInterval(battleTimer);
+  battleTimer = setInterval(() => {
+    const B = S.battle;
+    if (S.screen !== 'battle' || !B || B.over) { clearInterval(battleTimer); return; }
+    if (B.reveal || S.modals.length) return;
+    const left = QTIME - (Date.now() - B.qStart), bar = document.getElementById('tbar');
+    if (bar) { bar.style.width = clamp(left / QTIME * 100, 0, 100) + '%'; bar.style.background = left < 5000 ? 'var(--bad)' : 'var(--accent)'; }
+    const sec = Math.ceil(left / 1000);
+    if (left < 5000 && left > 0 && sec !== B.lastTick) { B.lastTick = sec; Sound.play('tick'); }
+    if (left <= 0) answerBattle(true);
+  }, 100);
+}
+function enemyStrike(B, e, factor) {
+  if (B.shield) { B.shield = false; Sound.play('block'); S.fx.push({ id: 'f-me', text: 'Blocked', color: '#4FD1FF' }); return ' Your shield blocked the hit!'; }
+  const dmg = Math.round((e.atk + rnd(-2, 3)) * (factor || 1));
+  B.pHP = Math.max(0, B.pHP - dmg); S.fx.push({ id: 'f-me', text: '-' + dmg, color: '#FF8A8A', shake: true });
+  setTimeout(() => Sound.play('hurt'), 180); buzz(60);
+  return ` ${e.name} hits you for ${dmg}.`;
+}
+function answerBattle(timeout) {
+  const B = S.battle, p = P(), e = ENEMIES.find((x) => x.id === B.enemy);
+  if (B.reveal || B.over) return;
+  if (!timeout && B.picked < 0) { B.msg = 'Pick an answer first.'; B.tone = 'bad'; Sound.play('error'); render(); return; }
+  B.reveal = true; p.stats.answered++;
+  if (!timeout && B.picked === B.q.correct) {
+    const fast = Date.now() - B.qStart < 8000, gain = 5 + (fast ? 2 : 0);
+    B.stamina = Math.min(20, B.stamina + gain); p.stats.correct++; track('correct');
+    B.msg = 'Correct! +' + gain + ' stamina' + (fast ? ' (fast bonus)' : '') + '.'; B.tone = 'good'; Sound.play('correct');
+  } else {
+    B.msg = (timeout ? "Time's up!" : 'Wrong.') + ' Answer: ' + B.q.opts[B.q.correct] + '.' + (B.pvp ? ' No stamina this time.' : enemyStrike(B, e)); B.tone = 'bad'; Sound.play('wrong');
+  }
+  save(); render();
+  setTimeout(() => { if (S.screen !== 'battle' || S.battle !== B) return; if (checkBattleEnd()) return; nextBattleQuestion(); render(); }, 1300);
+}
+function battleAction(kind) {
+  const B = S.battle, e = ENEMIES.find((x) => x.id === B.enemy), p = P(), cost = { attack: 3, defend: 2, heal: 4 }[kind];
+  if (B.pvp) return pvpAction(kind, cost);
+  if (B.over) return;
+  if (B.stamina < cost) { B.msg = 'You need ' + cost + ' stamina. Answer a question first.'; B.tone = 'bad'; Sound.play('error'); render(); return; }
+  B.stamina -= cost; B.round++;
+  if (kind === 'attack') {
+    const crit = Math.random() < 0.15, dmg = Math.round((22 + rnd(0, 10) + p.level * 2) * (crit ? 1.5 : 1));
+    B.eHP = Math.max(0, B.eHP - dmg); S.fx.push({ id: 'f-foe', text: (crit ? 'CRIT -' : '-') + dmg, color: crit ? '#FFC94D' : '#fff', shake: true });
+    Sound.play(crit ? 'crit' : 'attack'); buzz(40);
+    B.msg = (crit ? 'Critical hit for ' : 'You hit for ') + dmg + '!'; B.tone = 'good';
+    if (B.eHP > 0) B.msg += enemyStrike(B, e, 0.8);
+  } else if (kind === 'defend') {
+    B.shield = true; Sound.play('defend'); B.msg = 'Shield raised. The next hit is blocked.'; B.tone = 'info';
+  } else {
+    const before = B.pHP; B.pHP = Math.min(B.pMax, B.pHP + 25); Sound.play('heal');
+    S.fx.push({ id: 'f-me', text: '+' + (B.pHP - before), color: '#5BE39A' });
+    B.msg = 'Healed ' + (B.pHP - before) + ' HP.'; B.tone = 'good';
+    B.msg += enemyStrike(B, e, 0.8);
+  }
+  if (!checkBattleEnd()) render();
+}
+
+/* ---------------- online battle (opponent is a simulated player) ---------------- */
+const BOT_NAMES = ['Aigerim S.', 'Marco R.', 'Sofia B.', 'Dana K.', 'Luca M.', 'Yuki T.', 'Elena P.', 'Arman T.', 'Giulia F.', 'Matteo C.', 'Amina D.', 'Leo V.'];
+const PLAYERS_ONLINE = () => 18 + (Math.floor(Date.now() / 60000) % 23);
+let botTimer = null, mmTimer = null;
+function makeBot() {
+  const p = P(), lv = Math.max(1, p.level + rnd(-1, 1));
+  const skill = clamp(0.55 + lv * 0.04 + Math.random() * 0.12, 0.55, 0.88);
+  return { name: BOT_NAMES[rnd(0, BOT_NAMES.length - 1)], level: lv, avatar: { h: rnd(0, 4), b: rnd(0, 4), w: rnd(0, 4) },
+    skill, pace: [3500, 11000 - lv * 400], rating: (p.rating || 1000) + rnd(-80, 80), stamina: 5, shield: false, status: 'Reading the question…', next: 0, think: 0 };
+}
+function startMatchmaking() {
+  clearTimeout(mmTimer); S.mm = { phase: 'search', t0: Date.now(), bot: makeBot() }; go('matchmaking'); Sound.play('start');
+  mmTimer = setTimeout(() => { if (S.screen !== 'matchmaking') return; S.mm.phase = 'found'; Sound.play('success'); render();
+    mmTimer = setTimeout(() => { if (S.screen === 'matchmaking') startPvp(S.mm.bot); }, 1900); }, rnd(2200, 4200));
+}
+function startPvp(bot) {
+  const p = P(), hp = maxHP(p), bhp = 90 + bot.level * 10;
+  S.battle = { pvp: true, bot, eHP: bhp, eMax: bhp, pHP: hp, pMax: hp, stamina: 5, shield: false, round: 1, qn: 1, q: newQuestion(), picked: -1, reveal: false,
+    qStart: Date.now(), msg: 'The duel has started. Answer to charge stamina!', tone: 'muted', lastTick: 0, feed: [] };
+  bot.next = Date.now() + rnd(bot.pace[0], bot.pace[1]); bot.status = 'Answering…';
+  go('battle'); startTimer(); startBot();
+}
+function feed(t, c) { const B = S.battle; B.feed.unshift({ t, c: c || 'var(--muted)' }); B.feed = B.feed.slice(0, 3); }
+function startBot() {
+  clearInterval(botTimer);
+  botTimer = setInterval(() => {
+    const B = S.battle;
+    if (!B || !B.pvp || B.over || S.screen !== 'battle') { clearInterval(botTimer); return; }
+    if (S.modals.length) { B.bot.next += 250; return; }
+    if (Date.now() < B.bot.next) return;
+    botTurn(B);
+  }, 250);
+}
+function botTurn(B) {
+  const bot = B.bot, p = P();
+  // 1. the opponent answers its own question
+  const took = rnd(bot.pace[0], bot.pace[1]);
+  if (Math.random() < bot.skill) {
+    const gain = 5 + (took < 8000 ? 2 : 0); bot.stamina = Math.min(20, bot.stamina + gain);
+    feed(bot.name + ' answered correctly · +' + gain + ' stamina', 'var(--info2)');
+  } else feed(bot.name + ' got a question wrong', 'var(--muted)');
+  // 2. then decides what to do, like a player would
+  let act = null;
+  if (B.eHP < B.eMax * 0.35 && bot.stamina >= 4 && Math.random() < 0.7) act = 'heal';
+  else if (B.stamina >= 3 && !bot.shield && bot.stamina >= 2 && Math.random() < 0.28) act = 'defend';
+  else if (bot.stamina >= 3 && (Math.random() < 0.75 || bot.stamina >= 9)) act = 'attack';
+  if (act === 'attack') {
+    bot.stamina -= 3;
+    if (B.shield) { B.shield = false; Sound.play('block'); S.fx.push({ id: 'f-me', text: 'Blocked', color: '#4FD1FF' }); feed('Your shield blocked ' + bot.name + '’s attack!', '#4FD1FF'); }
+    else {
+      const crit = Math.random() < 0.15, dmg = Math.round((20 + rnd(0, 10) + bot.level * 2) * (crit ? 1.5 : 1));
+      B.pHP = Math.max(0, B.pHP - dmg); S.fx.push({ id: 'f-me', text: (crit ? 'CRIT -' : '-') + dmg, color: '#FF8A8A', shake: true });
+      Sound.play('hurt'); buzz(60); feed(bot.name + (crit ? ' landed a critical hit: -' : ' attacked you: -') + dmg + ' HP', '#FF8A8A');
+    }
+  } else if (act === 'defend') { bot.stamina -= 2; bot.shield = true; Sound.play('defend'); feed(bot.name + ' raised a shield', 'var(--info2)'); }
+  else if (act === 'heal') { bot.stamina -= 4; const b4 = B.eHP; B.eHP = Math.min(B.eMax, B.eHP + 25); S.fx.push({ id: 'f-foe', text: '+' + (B.eHP - b4), color: '#5BE39A' }); Sound.play('heal'); feed(bot.name + ' healed +' + (B.eHP - b4) + ' HP', '#5BE39A'); }
+  bot.status = ['Answering…', 'Thinking…', 'Reading the question…'][rnd(0, 2)];
+  bot.next = Date.now() + took;
+  if (!checkBattleEnd()) render();
+}
+function pvpEnd(win) {
+  const B = S.battle, p = P(); B.over = true; clearInterval(battleTimer); clearInterval(botTimer);
+  p.stats.pvpWon = p.stats.pvpWon || 0; p.stats.pvpLost = p.stats.pvpLost || 0; p.rating = p.rating || 1000;
+  if (win) {
+    p.stats.pvpWon++; p.stats.battlesWon++; track('win'); addGold(50); const d = 18 + rnd(0, 10); p.rating += d;
+    S.modals.unshift({ kind: 'win', badge: svgI(P_.trophy, 44, 2.2), badgeBg: 'var(--good)', title: 'You won the duel!', body: 'You beat ' + esc(B.bot.name) + ' in a live duel.<br>Rating ' + p.rating + ' (+' + d + ')', sound: 'victory', confetti: true,
+      actions: [{ label: 'Find another opponent', cls: 'btn-accent', fn: () => startMatchmaking() }, { label: 'Back to Home', fn: () => go('home') }] });
+    const got = addXP(180); S.modals[0].body += '<br><b style="color:var(--text)">+' + got + ' XP · +50 gold</b>';
+  } else {
+    p.stats.pvpLost++; p.stats.battlesLost++; const d = 10 + rnd(0, 6); p.rating = Math.max(0, p.rating - d); const got = addXP(30);
+    S.modals.unshift({ kind: 'lose', badge: svgI(P_.heart, 40, 2.2), badgeBg: 'var(--surface2)', badgeFg: 'var(--text)', title: esc(B.bot.name) + ' won', body: 'Close fight! Rating ' + p.rating + ' (−' + d + ').<br>You still earned +' + got + ' XP.', sound: 'defeat',
+      actions: [{ label: 'Rematch', cls: 'btn-accent', fn: () => startMatchmaking() }, { label: 'Back to Home', fn: () => go('home') }] });
+  }
+  checkAch(); save(); render(); return true;
+}
+V.matchmaking = () => {
+  const M = S.mm, p = P(), b = M.bot;
+  if (M.phase === 'search') return `<div class="scr"><button type="button" class="back" data-a="cancelMM">${I.back(18)} Cancel</button><div class="mm">
+    <div style="animation:pulse 1.6s ease-in-out infinite">${orbSVG(150, 'mm')}</div>
+    <h1 class="h1" style="margin:0">Finding an opponent…</h1><span class="live">${PLAYERS_ONLINE()} PLAYERS ONLINE</span>
+    <span class="sm muted">Matching you with a student close to level ${p.level}, rating ${p.rating || 1000}.</span></div></div>`;
+  return `<div class="scr"><div class="mm"><span class="live">OPPONENT FOUND</span>
+    <div class="vs"><div class="col" style="align-items:center;gap:6px">${heroSVG(p.avatar, 70, 116, false, 'Your hero')}<b>${esc(cap(user()))}</b><span class="xs muted">Level ${p.level} · ${p.rating || 1000}</span></div>
+    <span style="font-family:var(--display);font-weight:800;font-size:36px;color:var(--accent)">VS</span>
+    <div class="col" style="align-items:center;gap:6px"><div style="transform:scaleX(-1)">${heroSVG(b.avatar, 70, 116, false, b.name + ' hero')}</div><b>${esc(b.name)}</b><span class="xs muted">Level ${b.level} · ${b.rating}</span></div></div>
+    <span class="sm muted">Get ready. The first question is coming…</span></div></div>`;
+};
+
+function pvpAction(kind, cost) {
+  const B = S.battle, p = P(), bot = B.bot;
+  if (B.over) return;
+  if (B.stamina < cost) { B.msg = 'You need ' + cost + ' stamina. Answer a question first.'; B.tone = 'bad'; Sound.play('error'); render(); return; }
+  B.stamina -= cost; B.round++;
+  if (kind === 'attack') {
+    if (bot.shield) { bot.shield = false; Sound.play('block'); S.fx.push({ id: 'f-foe', text: 'Blocked', color: '#4FD1FF' }); B.msg = bot.name + ' blocked your attack!'; B.tone = 'info'; }
+    else {
+      const crit = Math.random() < 0.15, dmg = Math.round((22 + rnd(0, 10) + p.level * 2) * (crit ? 1.5 : 1));
+      B.eHP = Math.max(0, B.eHP - dmg); S.fx.push({ id: 'f-foe', text: (crit ? 'CRIT -' : '-') + dmg, color: crit ? '#FFC94D' : '#fff', shake: true });
+      Sound.play(crit ? 'crit' : 'attack'); buzz(40); B.msg = (crit ? 'Critical hit for ' : 'You hit ' + bot.name + ' for ') + dmg + '!'; B.tone = 'good';
+    }
+  } else if (kind === 'defend') { B.shield = true; Sound.play('defend'); B.msg = 'Shield raised. Their next attack is blocked.'; B.tone = 'info'; }
+  else { const b4 = B.pHP; B.pHP = Math.min(B.pMax, B.pHP + 25); Sound.play('heal'); S.fx.push({ id: 'f-me', text: '+' + (B.pHP - b4), color: '#5BE39A' }); B.msg = 'Healed ' + (B.pHP - b4) + ' HP.'; B.tone = 'good'; }
+  if (!checkBattleEnd()) render();
+}
+function checkBattleEnd() {
+  const B = S.battle, p = P(), e = ENEMIES.find((x) => x.id === B.enemy);
+  if (B.pvp) { if (B.eHP <= 0) return pvpEnd(true); if (B.pHP <= 0) return pvpEnd(false); return false; }
+  if (B.eHP <= 0) {
+    B.over = true; clearInterval(battleTimer);
+    p.stats.battlesWon++; if (e.id === 'dragon') p.stats.dragon++; track('win');
+    addGold(e.gold);
+    S.modals.unshift({ kind: 'win', badge: svgI(P_.trophy, 44, 2.2), badgeBg: 'var(--good)', title: 'Victory!', body: 'You defeated the ' + e.name + '.', sound: 'victory', confetti: true, actions: [{ label: 'Back to Home', cls: 'btn-accent', fn: () => go('home') }, { label: 'Battle again', fn: () => startBattle(e.id) }] });
+    const got = addXP(e.xp); S.modals[0].body += '<br><b style="color:var(--text)">+' + got + ' XP · +' + e.gold + ' gold</b>';
+    checkAch(); save(); render(); return true;
+  }
+  if (B.pHP <= 0) {
+    B.over = true; clearInterval(battleTimer); p.stats.battlesLost++;
+    const got = addXP(20);
+    S.modals.unshift({ kind: 'lose', badge: svgI(P_.heart, 40, 2.2), badgeBg: 'var(--surface2)', badgeFg: 'var(--text)', title: 'Defeated', body: 'The ' + e.name + ' won this time.<br>You still earned +' + got + ' XP for trying.', sound: 'defeat', actions: [{ label: 'Try again', cls: 'btn-accent', fn: () => startBattle(e.id) }, { label: 'Back to Home', fn: () => go('home') }] });
+    checkAch(); save(); render(); return true;
+  }
+  return false;
+}
+function finishQuest() {
+  const L = S.learn, p = P(), q = QUESTS.find((x) => x.id === L.id), st = p.quests[q.id];
+  L.phase = 'result'; L.xpGot = 0; L.goldGot = 0;
+  if (L.score >= 4) {
+    const first = !(st && st.done);
+    L.xpGot = addXP(first ? q.xp : Math.round(q.xp * 0.25));
+    if (first) { addGold(q.gold); L.goldGot = q.gold; p.stats.questsDone++; }
+    p.quests[q.id] = { done: true, best: Math.max(L.score, st ? st.best : 0) };
+    if (L.score === 5) p.stats.perfect++;
+    track('quest'); Sound.play('victory'); if (L.score === 5) confetti();
+  } else { Sound.play('defeat'); }
+  checkAch(); save(); render();
+}
+
+const A = {
+  start() { clearTimeout(splashTimer); Sound.unlock(); go(user() ? 'home' : 'login'); if (user() && DB.settings.music) Sound.music(true); },
+  go(v) { if (v === 'battle') return; go(v); },
+  demo() { login('demo', true); toast('Logged in to the demo account', 'info'); },
+  social(v) { Sound.play('error'); toast(v + ' sign-in needs the university server. Use an account or the demo.', 'info'); },
+  openQuest(v) { go('quest', { questId: v }); },
+  startQuest() {
+    const q = QUESTS.find((x) => x.id === S.questId);
+    const order = shuffle(q.quiz).map((x) => { const o = shuffle([0, 1, 2, 3]); return { q: x.q, e: x.e, opts: o.map((i) => x.o[i]), correct: o.indexOf(x.a) }; });
+    go('learn', { learn: { id: q.id, phase: 'lesson', page: 0, qi: 0, order, picked: -1, answered: false, score: 0 } });
+  },
+  lessonNext() { const L = S.learn, q = QUESTS.find((x) => x.id === L.id); if (L.page < q.lessons.length - 1) L.page++; else L.phase = 'quiz'; render(); },
+  lessonPrev() { if (S.learn.page > 0) S.learn.page--; render(); },
+  quizPick(v) {
+    const L = S.learn, p = P(); if (L.answered) return;
+    L.picked = +v; L.answered = true; p.stats.answered++;
+    if (L.picked === L.order[L.qi].correct) { L.score++; p.stats.correct++; track('correct'); Sound.play('correct'); } else { Sound.play('wrong'); buzz(50); }
+    save(); render();
+  },
+  quizNext() { const L = S.learn; if (L.qi < L.order.length - 1) { L.qi++; L.picked = -1; L.answered = false; render(); } else finishQuest(); },
+  quitQuest() {
+    modal({ badge: svgI(P_.info, 40), badgeBg: 'var(--surface2)', badgeFg: 'var(--text)', title: 'Leave this quest?', body: 'Your answers in this attempt will not be saved.', actions: [{ label: 'Keep learning', cls: 'btn-accent' }, { label: 'Leave quest', fn: () => go('quest') }] });
+  },
+  claimDaily() {
+    const p = P(), k = dayKey();
+    if (p.daily.lastReward === k) { Sound.play('error'); toast('Already claimed. Come back tomorrow after 9 am.', 'info'); return; }
+    p.daily.streak = p.daily.lastReward === dayKey(Date.now() - 864e5) ? p.daily.streak + 1 : 1;
+    p.daily.lastReward = k; const g = 20 + 5 * Math.min(p.daily.streak - 1, 6); addGold(g);
+    Sound.play('coin'); buzz(30); toast('Daily reward: +' + g + ' gold · ' + p.daily.streak + '-day streak', 'gold');
+    checkAch(); save(); render();
+  },
+  claimTask(v) {
+    const p = P(), t = TASKS.find((x) => x.id === v); if (p.daily.claimed[v] || (p.daily.prog[v] || 0) < t.goal) return;
+    p.daily.claimed[v] = true; addGold(t.gold); const got = addXP(t.xp);
+    Sound.play('coin'); toast('+' + got + ' XP · +' + t.gold + ' gold', 'gold'); checkAch(); save(); render();
+  },
+  fight(v) {
+    const e = ENEMIES.find((x) => x.id === v);
+    if (P().level < e.level) { Sound.play('error'); toast(e.name + ' unlocks at level ' + e.level + '.', 'info'); return; }
+    startBattle(v);
+  },
+  bPick(v) { const B = S.battle; if (B.reveal || B.over) return; B.picked = +v; render(); },
+  bConfirm() { answerBattle(false); },
+  bSkip() { const B = S.battle; if (B.reveal || B.over) return; nextBattleQuestion(); B.msg = 'Skipped. New question.'; B.tone = 'muted'; render(); },
+  bAct(v) { battleAction(v); },
+  online() { startMatchmaking(); },
+  cancelMM() { clearTimeout(mmTimer); go('battleSelect'); },
+  flee() {
+    modal({ badge: svgI(P_.back, 40), badgeBg: 'var(--surface2)', badgeFg: 'var(--text)', title: 'Flee the battle?', body: (S.battle && S.battle.pvp ? 'Leaving an online duel counts as a loss.' : 'You will not earn any rewards for this fight.'), actions: [{ label: 'Keep fighting', cls: 'btn-accent' }, { label: 'Flee', fn: () => { const pv = S.battle && S.battle.pvp; if (S.battle) S.battle.over = true; clearInterval(battleTimer); clearInterval(botTimer); if (pv) { const p = P(); p.stats.pvpLost = (p.stats.pvpLost || 0) + 1; p.rating = Math.max(0, (p.rating || 1000) - 12); save(); } go('home'); } }] });
+  },
+  tab(v) { S.tab = v; render(); },
+  buy(v) {
+    const p = P(), it = ITEMS.tangible.concat(ITEMS.digital).find((x) => x.id === v);
+    if (it.equip && p.inv[it.id]) { p.eq[it.id] = !p.eq[it.id]; Sound.play('toggle'); toast(it.name + (p.eq[it.id] ? ' equipped' : ' removed'), 'info'); save(); render(); return; }
+    if (p.gold < it.cost) {
+      Sound.play('error');
+      modal({ badge: COIN.replace('width="16" height="16"', 'width="44" height="44"'), badgeBg: 'var(--surface2)', title: 'Not enough gold', body: 'You need ' + (it.cost - p.gold) + ' more gold for ' + it.name + '.<br>Complete quests, win battles and claim your daily reward.', actions: [{ label: 'Find quests', cls: 'btn-accent', fn: () => go('quests') }, { label: 'Close' }] });
+      return;
+    }
+    modal({ badge: it.cost + 'g', badgeBg: 'var(--accent)', title: it.name, body: it.desc + '<br>Redeem for <b style="color:var(--text)">' + it.cost + ' gold</b>? You have ' + p.gold + '.', actions: [{ label: 'Redeem', cls: 'btn-accent', s: 'none', fn: () => redeem(it) }, { label: 'Cancel' }] });
+  },
+  copy(v) {
+    const done = () => { Sound.play('success'); toast('Code copied', 'info'); };
+    try { navigator.clipboard.writeText(v).then(done, () => toast('Code: ' + v, 'info')); } catch (e) { toast('Code: ' + v, 'info'); }
+  },
+  customize() { go('customize', { draft: Object.assign({}, P().avatar) }); },
+  part(v) { const [k, d] = v.split(':'); S.draft[k] = (S.draft[k] + +d + 5) % 5; render(); },
+  randomHero() { const p = P(), ok = [0, 1, 2, 3, 4].filter((i) => p.level >= UNLOCK[i]); S.draft = { h: ok[rnd(0, ok.length - 1)], b: ok[rnd(0, ok.length - 1)], w: ok[rnd(0, ok.length - 1)] }; render(); },
+  saveHero() {
+    const p = P(), d = S.draft, lockedPart = ['h', 'b', 'w'].find((k) => p.level < UNLOCK[d[k]]);
+    if (lockedPart) { Sound.play('error'); toast('That item unlocks at level ' + UNLOCK[d[lockedPart]] + '.', 'bad'); return; }
+    p.avatar = Object.assign({}, d); p.stats.customized++; Sound.play('success'); save(); go('profile'); toast('Hero saved'); checkAch(); render();
+  },
+  toggle(v) { DB.settings[v] = !DB.settings[v]; save(); if (v === 'music') Sound.music(DB.settings.music); if (v === 'sfx' && DB.settings.sfx) Sound.play('success'); syncSide(); render(); },
+  resetAsk() {
+    modal({ badge: svgI(P_.reset, 40), badgeBg: 'var(--bad)', badgeFg: '#fff', title: 'Reset progress?', body: 'Level, XP, gold, quests and achievements go back to the start. This cannot be undone.', actions: [{ label: 'Reset everything', cls: 'btn-primary', fn: () => { DB.progress[user()] = freshProgress(); save(); go('home'); toast('Progress reset', 'info'); } }, { label: 'Cancel' }] });
+  },
+  logout() { DB.session = null; save(); Sound.music(false); go('login'); },
+  modal(v) { const m = S.modals[0]; if (!m) return; const a = m.actions[+v]; S.modals.shift(); if (a && a.fn) a.fn(); else render(); }
+};
+function redeem(it) {
+  const p = P(); p.gold -= it.cost; p.stats.redeemed++;
+  if (it.boost) { p.boostUntil = Math.max(Date.now(), p.boostUntil) + 24 * 3600e3; toast('XP Booster active for 24 hours', 'gold'); }
+  else if (it.equip) { p.inv[it.id] = true; p.eq[it.id] = true; toast(it.name + ' unlocked and equipped', 'gold'); }
+  else { const c = 'ORB-' + Math.random().toString(36).slice(2, 6).toUpperCase() + '-' + Math.random().toString(36).slice(2, 6).toUpperCase(); p.vouchers.push({ name: it.name, code: c, date: Date.now() }); toast('Voucher ready: ' + c, 'gold'); }
+  Sound.play('purchase'); buzz(40); checkAch(); save(); render();
+}
+
+/* ---------------- forms ---------------- */
+const F = {
+  login() {
+    const name = document.getElementById('li-user').value.trim().toLowerCase(), pass = document.getElementById('li-pass').value, rem = document.getElementById('li-rem').checked;
+    if (!name || !pass) return fail('Enter your username and password.');
+    const u = DB.users[name]; if (!u || u.pass !== hash(pass)) return fail('Wrong username or password. Check both and try again.');
+    login(name, rem);
+  },
+  signup() {
+    const name = document.getElementById('su-user').value.trim().toLowerCase(), mail = document.getElementById('su-mail').value.trim(), p1 = document.getElementById('su-pass').value, p2 = document.getElementById('su-pass2').value;
+    if (!/^[a-z0-9._]{3,16}$/.test(name)) return fail('Username must be 3–16 characters: letters, numbers, dot or underscore.');
+    if (DB.users[name]) return fail('That username is taken. Try another one.');
+    if (!/^(\S+@\S+\.\S+|\+?[0-9 ]{7,})$/.test(mail)) return fail('Enter a valid email address or phone number.');
+    if (p1.length < 6) return fail('Password must be at least 6 characters.');
+    if (p1 !== p2) return fail('The two passwords do not match.');
+    DB.users[name] = { pass: hash(p1), email: mail, created: Date.now() }; DB.progress[name] = freshProgress();
+    login(name, true); toast('Welcome to Orb Edu, ' + cap(name) + '!');
+  },
+  reset() {
+    const name = document.getElementById('rs-user').value.trim().toLowerCase(), p1 = document.getElementById('rs-pass').value, p2 = document.getElementById('rs-pass2').value;
+    if (!DB.users[name]) return fail('No account with that username on this device.');
+    if (p1.length < 6) return fail('Password must be at least 6 characters.');
+    if (p1 !== p2) return fail('The two passwords do not match.');
+    DB.users[name].pass = hash(p1); save(); Sound.play('success'); go('login'); toast('Password updated. Log in with the new one.', 'info');
+  }
+};
+function fail(msg) {
+  Sound.play('error'); buzz(80);
+  const vals = Array.from(document.querySelectorAll('#app input')).map((i) => [i.id, i.type === 'checkbox' ? i.checked : i.value]);
+  S.err = msg; render();
+  vals.forEach(([id, v]) => { const el = document.getElementById(id); if (!el) return; if (el.type === 'checkbox') el.checked = v; else el.value = v; });
+}
+
+/* ---------------- events ---------------- */
+document.addEventListener('click', (ev) => {
+  const el = ev.target.closest('[data-a]'); if (!el || !document.getElementById('app').contains(el)) return;
+  Sound.unlock();
+  const s = el.dataset.s || 'tap'; if (s !== 'none') Sound.play(s);
+  const fn = A[el.dataset.a]; if (fn) fn(el.dataset.v, el);
+});
+document.addEventListener('submit', (ev) => {
+  const f = ev.target.closest('[data-form]'); if (!f) return;
+  ev.preventDefault(); Sound.unlock(); Sound.play('tap'); F[f.dataset.form]();
+});
+document.addEventListener('input', (ev) => {
+  const t = ev.target;
+  if (t.id === 'qsearch') { S.search = t.value; document.getElementById('qlist').innerHTML = questListHTML(); }
+  else if (t.id === 'vol') { DB.settings.vol = +t.value; Sound.setVol(DB.settings.vol); save(); }
+  else if (t.classList && t.classList.contains('input')) Sound.play('type');
+});
+document.addEventListener('change', (ev) => {
+  const t = ev.target;
+  if (t.id === 'qsubject') { S.subject = t.value; Sound.play('select'); document.getElementById('qlist').innerHTML = questListHTML(); }
+  if (t.id === 'vol') Sound.play('tap');
+});
+function syncSide() {
+  const b = document.getElementById('sideSound'); if (!b) return;
+  b.setAttribute('aria-pressed', String(DB.settings.sfx));
+  document.getElementById('sideSoundIco').innerHTML = DB.settings.sfx ? I.sound(20) : I.mute(20);
+  document.getElementById('sideSoundTxt').textContent = DB.settings.sfx ? 'Sound on' : 'Sound off';
+}
+document.getElementById('sideSound').addEventListener('click', () => { DB.settings.sfx = !DB.settings.sfx; save(); syncSide(); Sound.unlock(); Sound.play('toggle'); if (S.screen === 'settings') render(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) Sound.music(false); else if (DB.settings.music && user()) Sound.music(true); });
+
+/* ---------------- boot ---------------- */
+syncSide();
+render();
+splashTimer = setTimeout(() => { if (S.screen === 'splash') go(user() ? 'home' : 'login'); }, 1800);
+</script>
+
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
+</body>
+</html>
